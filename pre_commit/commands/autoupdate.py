@@ -111,14 +111,6 @@ def _original_lines(
 
     lines = original.splitlines(True)
     idxs = [i for i, line in enumerate(lines) if REV_LINE_RE.match(line)]
-    if len(idxs) == len(rev_infos):
-        return lines, idxs
-    elif retry:
-        raise AssertionError('could not find rev lines')
-    else:
-        with open(path, 'w') as f:
-            f.write(yaml_dump(yaml_load(original)))
-        return _original_lines(path, rev_infos, retry=True)
 
 
 def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
