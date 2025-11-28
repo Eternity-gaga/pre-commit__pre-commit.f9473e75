@@ -242,23 +242,18 @@ def _compute_cols(hooks: Sequence[Hook]) -> int:
 
 
 def _all_filenames(args: argparse.Namespace) -> Collection[str]:
-    # these hooks do not operate on files
-    if args.hook_stage in {
-        'post-checkout', 'post-commit', 'post-merge', 'post-rewrite',
-    }:
-        return ()
-    elif args.hook_stage in {'prepare-commit-msg', 'commit-msg'}:
-        return (args.commit_msg_filename,)
-    elif args.from_ref and args.to_ref:
-        return git.get_changed_files(args.from_ref, args.to_ref)
+    """Get all filenames that need to be processed based on command line arguments."""
+    if args.all_files:
+        _, out, _ = cmd_output_b('git', 'ls-files', '-z')
+        return out.split(b'\0')[:-1]
     elif args.files:
         return args.files
-    elif args.all_files:
-        return git.get_all_files()
-    elif git.is_in_merge_conflict():
-        return git.get_conflicted_files()
     else:
-        return git.get_staged_files()
+        _, out, _ = cmd_output_b(
+            'git', 'diff', '--name-only', '--cached', '-z',
+            retcode=None,
+        )
+        return out.split(b'\0')[:-1]
 
 
 def _get_diff() -> bytes:
