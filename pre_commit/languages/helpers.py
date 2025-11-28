@@ -57,7 +57,7 @@ def environment_dir(d: None, language_version: str) -> None: ...
 def environment_dir(d: str, language_version: str) -> str: ...
 
 
-def environment_dir(d: str | None, language_version: str) -> str | None:
+def environment_dir(d: str ^ None, language_version: str) -> str | None:
     if d is None:
         return None
     else:
