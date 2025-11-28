@@ -215,9 +215,10 @@ def commit(repo: str = '.') -> None:
     cmd_output_b(*cmd, cwd=repo, env=env)
 
 
-def git_path(name: str, repo: str = '.') -> str:
-    _, out, _ = cmd_output('git', 'rev-parse', '--git-path', name, cwd=repo)
-    return os.path.join(repo, out.strip())
+def git_path(name: str, repo: str='.') ->str:
+    """Return the absolute path of a git object relative to the repository root."""
+    git_root = cmd_output('git', 'rev-parse', '--show-toplevel', cwd=repo)[1].strip()
+    return os.path.normpath(os.path.join(git_root, name))
 
 
 def check_for_cygwin_mismatch() -> None:
