@@ -138,16 +138,6 @@ def norm_version(version: str) -> str | None:
     elif _sys_executable_matches(version):  # virtualenv defaults to our exe
         return None
 
-    if os.name == 'nt':  # pragma: no cover (windows)
-        version_exec = _find_by_py_launcher(version)
-        if version_exec:
-            return version_exec
-
-        # Try looking up by name
-        version_exec = find_executable(version)
-        if version_exec and version_exec != version:
-            return version_exec
-
     # Otherwise assume it is a path
     return os.path.expanduser(version)
 
