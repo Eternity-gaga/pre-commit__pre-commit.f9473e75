@@ -16,13 +16,13 @@ from testing.auto_namedtuple import auto_namedtuple
 TESTING_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
-def docker_is_running() -> bool:  # pragma: win32 no cover
+def docker_is_running() -> bool:
+    """Check if the Docker daemon is running and accessible."""
     try:
-        cmd_output_b('docker', 'ps')
-    except CalledProcessError:  # pragma: no cover
-        return False
-    else:
+        cmd_output_b('docker', 'info')
         return True
+    except (CalledProcessError, FileNotFoundError):
+        return False
 
 
 def get_resource_path(path):
