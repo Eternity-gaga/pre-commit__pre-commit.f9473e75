@@ -157,16 +157,11 @@ class Store:
         git_cmd('checkout', ref)
         git_cmd('submodule', 'update', '--init', '--recursive')
 
-    def _shallow_clone(self, ref: str, git_cmd: Callable[..., None]) -> None:
+    def _shallow_clone(self, ref: str, git_cmd: Callable[..., None]) ->None:
         """Perform a shallow clone of a repository and its submodules """
-
-        git_config = 'protocol.version=2'
-        git_cmd('-c', git_config, 'fetch', 'origin', ref, '--depth=1')
+        git_cmd('fetch', 'origin', ref, '--depth=1')
         git_cmd('checkout', 'FETCH_HEAD')
-        git_cmd(
-            '-c', git_config, 'submodule', 'update', '--init', '--recursive',
-            '--depth=1',
-        )
+        git_cmd('submodule', 'update', '--init', '--recursive', '--depth=1')
 
     def clone(self, repo: str, ref: str, deps: Sequence[str] = ()) -> str:
         """Clone the given url and checkout the specific ref."""
