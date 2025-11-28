@@ -69,7 +69,6 @@ def _hook_install(hook: Hook) -> None:
 
     lang = languages[hook.language]
     assert lang.ENVIRONMENT_DIR is not None
-    venv = environment_dir(lang.ENVIRONMENT_DIR, hook.language_version)
 
     # There's potentially incomplete cleanup from previous runs
     # Clean it up!
