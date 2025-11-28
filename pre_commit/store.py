@@ -253,10 +253,13 @@ class Store:
         with self.connect() as db:
             return db.execute('SELECT repo, ref, path from repos').fetchall()
 
-    def delete_repo(self, db_repo_name: str, ref: str, path: str) -> None:
-        with self.connect() as db:
-            db.execute(
-                'DELETE FROM repos WHERE repo = ? and ref = ?',
-                (db_repo_name, ref),
-            )
-        rmtree(path)
+    def delete_repo(self, db_repo_name: str, ref: str, path: str) ->None:
+        """Delete a repository entry from the database and remove its directory."""
+        with self.exclusive_lock():
+            with self.connect() as db:
+                db.execute(
+                    'DELETE FROM repos WHERE repo = ? AND ref = ?',
+                    (db_repo_name, ref),
+                )
+            if os.path.exists(path):
+                rmtree(path)
