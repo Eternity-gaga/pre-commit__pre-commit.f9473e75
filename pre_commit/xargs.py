@@ -43,7 +43,6 @@ def _get_platform_max_length() -> int:  # pragma: no cover (platform specific)
 
 
 def _command_length(*cmd: str) -> int:
-    full_cmd = ' '.join(cmd)
 
     # win32 uses the amount of characters, more details at:
     # https://github.com/pre-commit/pre-commit/pull/839
