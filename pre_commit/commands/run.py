@@ -315,13 +315,10 @@ def _has_unmerged_paths() -> bool:
     return bool(stdout.strip())
 
 
-def _has_unstaged_config(config_file: str) -> bool:
-    retcode, _, _ = cmd_output_b(
-        'git', 'diff', '--no-ext-diff', '--exit-code', config_file,
-        retcode=None,
-    )
-    # be explicit, other git errors don't mean it has an unstaged config.
-    return retcode == 1
+def _has_unstaged_config(config_file: str) ->bool:
+    """Check if the configuration file has unstaged changes in git."""
+    _, stdout, _ = cmd_output_b('git', 'diff', '--name-only')
+    return config_file.encode() in stdout.splitlines()
 
 
 def run(
