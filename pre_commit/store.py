@@ -58,9 +58,6 @@ class Store:
         if os.path.exists(self.db_path):
             return
         with self.exclusive_lock():
-            # Another process may have already completed this work
-            if os.path.exists(self.db_path):  # pragma: no cover (race)
-                return
             # To avoid a race where someone ^Cs between db creation and
             # execution of the CREATE TABLE statement
             fd, tmpfile = tempfile.mkstemp(dir=self.directory)
