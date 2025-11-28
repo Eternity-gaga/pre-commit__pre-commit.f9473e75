@@ -15,11 +15,46 @@ class ExecutableNotFoundError(OSError):
         return (1, self.args[0].encode(), None)
 
 
-def parse_filename(filename: str) -> tuple[str, ...]:
-    if not os.path.exists(filename):
+def parse_filename(filename: str) ->tuple[str, ...]:
+    """TODO: Implement this function"""
+    try:
+        with open(filename, 'rb') as f:
+            line = f.readline()
+            if not line.startswith(b'#!'):
+                return ()
+            
+            # Decode the line while preserving the shebang
+            try:
+                line = line.decode('utf-8')
+            except UnicodeDecodeError:
+                line = line.decode('latin-1')
+            
+            # Remove the shebang and split into parts
+            line = line[2:].strip()
+            if not line:
+                return ()
+            
+            # Split into command parts, handling quoted arguments
+            parts = []
+            current = []
+            in_quote = None
+            for char in line:
+                if char == in_quote:
+                    in_quote = None
+                elif char in ('"', "'") and in_quote is None:
+                    in_quote = char
+                elif char.isspace() and in_quote is None:
+                    if current:
+                        parts.append(''.join(current))
+                        current = []
+                else:
+                    current.append(char)
+            if current:
+                parts.append(''.join(current))
+            
+            return tuple(parts)
+    except (OSError, UnicodeError):
         return ()
-    else:
-        return parse_shebang_from_file(filename)
 
 
 def find_executable(
