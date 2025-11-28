@@ -17,6 +17,6 @@ repos:
 '''
 
 
-def sample_config() -> int:
-    print(SAMPLE_CONFIG, end='')
-    return 0
+def sample_config() ->int:
+    """TODO: Implement this function"""
+    return len(SAMPLE_CONFIG)
