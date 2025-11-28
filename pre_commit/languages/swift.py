@@ -22,9 +22,12 @@ BUILD_DIR = '.build'
 BUILD_CONFIG = 'release'
 
 
-def get_env_patch(venv: str) -> PatchesT:  # pragma: win32 no cover
-    bin_path = os.path.join(venv, BUILD_DIR, BUILD_CONFIG)
-    return (('PATH', (bin_path, os.pathsep, Var('PATH'))),)
+def get_env_patch(venv: str) -> PatchesT:
+    """Patches the environment to include the Swift build directory in PATH."""
+    build_path = os.path.join(venv, BUILD_DIR, BUILD_CONFIG)
+    return (
+        ('PATH', (build_path, os.pathsep, Var('PATH'))),
+    )
 
 
 @contextlib.contextmanager  # pragma: win32 no cover
