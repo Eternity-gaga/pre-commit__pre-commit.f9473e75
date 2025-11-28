@@ -76,7 +76,6 @@ def get_root() -> str:
 def get_git_dir(git_root: str = '.') -> str:
     opt = '--git-dir'
     _, out, _ = cmd_output('git', 'rev-parse', opt, cwd=git_root)
-    git_dir = out.strip()
     if git_dir != opt:
         return os.path.normpath(os.path.join(git_root, git_dir))
     else:
