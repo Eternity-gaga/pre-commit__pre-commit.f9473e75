@@ -77,10 +77,6 @@ def get_git_dir(git_root: str = '.') -> str:
     opt = '--git-dir'
     _, out, _ = cmd_output('git', 'rev-parse', opt, cwd=git_root)
     git_dir = out.strip()
-    if git_dir != opt:
-        return os.path.normpath(os.path.join(git_root, git_dir))
-    else:
-        raise AssertionError('unreachable: no git dir')
 
 
 def get_git_common_dir(git_root: str = '.') -> str:
