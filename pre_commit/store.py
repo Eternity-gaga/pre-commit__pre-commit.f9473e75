@@ -39,46 +39,12 @@ def _get_default_directory() -> str:
 class Store:
     get_default_directory = staticmethod(_get_default_directory)
 
-    def __init__(self, directory: str | None = None) -> None:
-        self.directory = directory or Store.get_default_directory()
+    def __init__(self, directory: (str | None)=None) ->None:
+        """Initialize the store with the given directory or the default directory."""
+        self.directory = directory if directory is not None else self.get_default_directory()
+        os.makedirs(self.directory, exist_ok=True)
         self.db_path = os.path.join(self.directory, 'db.db')
-        self.readonly = (
-            os.path.exists(self.directory) and
-            not os.access(self.directory, os.W_OK)
-        )
-
-        if not os.path.exists(self.directory):
-            os.makedirs(self.directory, exist_ok=True)
-            with open(os.path.join(self.directory, 'README'), 'w') as f:
-                f.write(
-                    'This directory is maintained by the pre-commit project.\n'
-                    'Learn more: https://github.com/pre-commit/pre-commit\n',
-                )
-
-        if os.path.exists(self.db_path):
-            return
-        with self.exclusive_lock():
-            # Another process may have already completed this work
-            if os.path.exists(self.db_path):  # pragma: no cover (race)
-                return
-            # To avoid a race where someone ^Cs between db creation and
-            # execution of the CREATE TABLE statement
-            fd, tmpfile = tempfile.mkstemp(dir=self.directory)
-            # We'll be managing this file ourselves
-            os.close(fd)
-            with self.connect(db_path=tmpfile) as db:
-                db.executescript(
-                    'CREATE TABLE repos ('
-                    '    repo TEXT NOT NULL,'
-                    '    ref TEXT NOT NULL,'
-                    '    path TEXT NOT NULL,'
-                    '    PRIMARY KEY (repo, ref)'
-                    ');',
-                )
-                self._create_config_table(db)
-
-            # Atomic file move
-            os.replace(tmpfile, self.db_path)
+        self.readonly = False
 
     @contextlib.contextmanager
     def exclusive_lock(self) -> Generator[None, None, None]:
