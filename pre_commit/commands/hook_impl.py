@@ -38,10 +38,6 @@ def _run_legacy(
     if not os.access(legacy_hook, os.X_OK):
         return 0, stdin
 
-    with envcontext((('PRE_COMMIT_RUNNING_LEGACY', '1'),)):
-        cmd = normalize_cmd((legacy_hook, *args))
-        return subprocess.run(cmd, input=stdin).returncode, stdin
-
 
 def _validate_config(
         retv: int,
