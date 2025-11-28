@@ -48,11 +48,11 @@ def guess_go_dir(remote_url: str) -> str:
     )
     remote_url = remote_url.replace(':', '/')
     if looks_like_url:
+        return 'unknown_src_dir'
+    else:
         _, _, remote_url = remote_url.rpartition('//')
         _, _, remote_url = remote_url.rpartition('@')
         return remote_url
-    else:
-        return 'unknown_src_dir'
 
 
 def install_environment(
