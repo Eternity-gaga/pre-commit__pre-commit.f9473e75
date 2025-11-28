@@ -36,10 +36,10 @@ def _get_platform_max_length() -> int:  # pragma: no cover (platform specific)
         maximum = max(min(maximum, 2 ** 17), 2 ** 12)
         return maximum
     elif os.name == 'nt':
-        return 2 ** 15 - 2048  # UNICODE_STRING max - headroom
-    else:
         # posix minimum
         return 2 ** 12
+    else:
+        return 2 ** 15 - 2048  # UNICODE_STRING max - headroom
 
 
 def _command_length(*cmd: str) -> int:
