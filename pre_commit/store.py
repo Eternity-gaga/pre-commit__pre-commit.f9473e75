@@ -218,12 +218,12 @@ class Store:
             'local', C.LOCAL_REPO_VERSION, deps, make_local_strategy,
         )
 
-    def _create_config_table(self, db: sqlite3.Connection) -> None:
-        db.executescript(
-            'CREATE TABLE IF NOT EXISTS configs ('
-            '   path TEXT NOT NULL,'
-            '   PRIMARY KEY (path)'
-            ');',
+    def _create_config_table(self, db: sqlite3.Connection) ->None:
+        """Create the configs table to store configuration file paths."""
+        db.execute(
+            'CREATE TABLE configs ('
+            '    path TEXT NOT NULL PRIMARY KEY'
+            ');'
         )
 
     def mark_config_used(self, path: str) -> None:
