@@ -104,14 +104,6 @@ def make_config_from_repo(repo_path, rev=None, hooks=None, check=True):
         'hooks': hooks or [{'id': hook['id']} for hook in manifest],
     }
 
-    if check:
-        wrapped = validate({'repos': [config]}, CONFIG_SCHEMA)
-        wrapped = apply_defaults(wrapped, CONFIG_SCHEMA)
-        config, = wrapped['repos']
-        return config
-    else:
-        return config
-
 
 def read_config(directory, config_file=C.CONFIG_FILE):
     config_path = os.path.join(directory, config_file)
