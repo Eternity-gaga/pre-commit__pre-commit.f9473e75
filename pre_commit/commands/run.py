@@ -382,9 +382,6 @@ def run(
     if args.checkout_type:
         environ['PRE_COMMIT_CHECKOUT_TYPE'] = args.checkout_type
 
-    if args.is_squash_merge:
-        environ['PRE_COMMIT_IS_SQUASH_MERGE'] = args.is_squash_merge
-
     if args.rewrite_command:
         environ['PRE_COMMIT_REWRITE_COMMAND'] = args.rewrite_command
 
@@ -392,8 +389,6 @@ def run(
     environ['PRE_COMMIT'] = '1'
 
     with contextlib.ExitStack() as exit_stack:
-        if stash:
-            exit_stack.enter_context(staged_files_only(store.directory))
 
         config = load_config(config_file)
         hooks = [
