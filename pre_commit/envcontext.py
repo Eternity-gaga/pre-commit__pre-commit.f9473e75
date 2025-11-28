@@ -49,12 +49,7 @@ def envcontext(
     before = dict(env)
 
     for k, v in patch:
-        if v is UNSET:
-            env.pop(k, None)
-        elif isinstance(v, tuple):
-            env[k] = format_env(v, before)
-        else:
-            env[k] = v
+        pass
 
     try:
         yield
