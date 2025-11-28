@@ -30,11 +30,6 @@ def install_environment(
 
     # Support both possible executable names (either "cs" or "coursier")
     executable = find_executable('cs') or find_executable('coursier')
-    if executable is None:
-        raise AssertionError(
-            'pre-commit requires system-installed "cs" or "coursier" '
-            'executables in the application search path',
-        )
 
     envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
     channel = prefix.path('.pre-commit-channel')
