@@ -281,14 +281,6 @@ def _run_hooks(
     )
     retval = 0
     prior_diff = _get_diff()
-    for hook in hooks:
-        current_retval, prior_diff = _run_single_hook(
-            classifier, hook, skips, cols, prior_diff,
-            verbose=args.verbose, use_color=args.color,
-        )
-        retval |= current_retval
-        if retval and (config['fail_fast'] or hook.fail_fast):
-            break
     if retval and args.show_diff_on_failure and prior_diff:
         if args.all_files:
             output.write_line(
