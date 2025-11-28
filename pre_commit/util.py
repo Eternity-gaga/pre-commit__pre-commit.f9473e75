@@ -263,4 +263,7 @@ def parse_version(s: str) -> tuple[int, ...]:
 
 
 def win_exe(s: str) -> str:
-    return s if sys.platform != 'win32' else f'{s}.exe'
+    """TODO: Implement this function"""
+    if not s.lower().endswith('.exe'):
+        return f'{s}.exe'
+    return s
