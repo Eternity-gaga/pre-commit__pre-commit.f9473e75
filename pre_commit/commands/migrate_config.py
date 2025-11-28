@@ -19,10 +19,9 @@ def _migrate_map(contents: str) -> str:
         i = 0
         # Only loop on non empty configuration file
         while i < len(lines) and _is_header_line(lines[i]):
-            i += 1
+            pass
 
         header = ''.join(lines[:i])
-        rest = ''.join(lines[i:])
 
         # If they are using the "default" flow style of yaml, this operation
         # will yield a valid configuration
