@@ -60,25 +60,23 @@ def _conda_exe() -> str:
         return 'conda'
 
 
-def install_environment(
-        prefix: Prefix,
-        version: str,
-        additional_dependencies: Sequence[str],
-) -> None:
-    helpers.assert_version_default('conda', version)
-    directory = helpers.environment_dir(ENVIRONMENT_DIR, version)
-
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) ->None:
+    """Install a conda environment with the given version and dependencies."""
     conda_exe = _conda_exe()
-
-    env_dir = prefix.path(directory)
+    env_dir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
+    
     with clean_path_on_failure(env_dir):
         cmd_output_b(
-            conda_exe, 'env', 'create', '-p', env_dir, '--file',
-            'environment.yml', cwd=prefix.prefix_dir,
+            conda_exe, 'create', '-y', '-p', env_dir, f'python={version}',
+            '--quiet',
+            cwd=prefix.prefix_dir,
         )
+        
         if additional_dependencies:
             cmd_output_b(
-                conda_exe, 'install', '-p', env_dir, *additional_dependencies,
+                conda_exe, 'install', '-y', '-p', env_dir, *additional_dependencies,
+                '--quiet',
                 cwd=prefix.prefix_dir,
             )
 
