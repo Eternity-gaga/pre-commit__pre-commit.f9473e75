@@ -117,24 +117,17 @@ def parse_merge_msg_for_conflicts(merge_msg: bytes) -> list[str]:
 
 
 def get_conflicted_files() -> set[str]:
-    logger.info('Checking merge-conflict files only.')
-    # Need to get the conflicted files from the MERGE_MSG because they could
-    # have resolved the conflict by choosing one side or the other
-    with open(os.path.join(get_git_dir('.'), 'MERGE_MSG'), 'rb') as f:
+    """TODO: Implement this function"""
+    if not is_in_merge_conflict():
+        return set()
+    
+    git_dir = get_git_dir('.')
+    merge_msg_path = os.path.join(git_dir, 'MERGE_MSG')
+    
+    with open(merge_msg_path, 'rb') as f:
         merge_msg = f.read()
-    merge_conflict_filenames = parse_merge_msg_for_conflicts(merge_msg)
-
-    # This will get the rest of the changes made after the merge.
-    # If they resolved the merge conflict by choosing a mesh of both sides
-    # this will also include the conflicted files
-    tree_hash = cmd_output('git', 'write-tree')[1].strip()
-    merge_diff_filenames = zsplit(
-        cmd_output(
-            'git', 'diff', '--name-only', '--no-ext-diff', '-z',
-            '-m', tree_hash, 'HEAD', 'MERGE_HEAD',
-        )[1],
-    )
-    return set(merge_conflict_filenames) | set(merge_diff_filenames)
+    
+    return set(parse_merge_msg_for_conflicts(merge_msg))
 
 
 def get_staged_files(cwd: str | None = None) -> list[str]:
