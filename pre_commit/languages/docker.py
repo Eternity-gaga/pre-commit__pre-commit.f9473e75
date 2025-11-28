@@ -44,12 +44,6 @@ def _get_docker_path(path: str) -> str:
 
     container_id = _get_container_id()
 
-    try:
-        _, out, _ = cmd_output_b('docker', 'inspect', container_id)
-    except CalledProcessError:
-        # self-container was not visible from here (perhaps docker-in-docker)
-        return path
-
     container, = json.loads(out)
     for mount in container['Mounts']:
         src_path = mount['Source']
