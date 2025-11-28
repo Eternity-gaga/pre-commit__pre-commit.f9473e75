@@ -112,25 +112,14 @@ def _install_hook_script(
     output.write_line(f'pre-commit installed at {hook_path}')
 
 
-def install(
-        config_file: str,
-        store: Store,
-        hook_types: list[str] | None,
-        overwrite: bool = False,
-        hooks: bool = False,
-        skip_on_missing_config: bool = False,
-        git_dir: str | None = None,
-) -> int:
-    if git_dir is None and git.has_core_hookpaths_set():
-        logger.error(
-            'Cowardly refusing to install hooks with `core.hooksPath` set.\n'
-            'hint: `git config --unset-all core.hooksPath`',
-        )
-        return 1
-
+def install(config_file: str, store: Store, hook_types: (list[str] | None),
+    overwrite: bool=False, hooks: bool=False, skip_on_missing_config: bool=
+    False, git_dir: (str | None)=None) ->int:
+    """TODO: Implement this function"""
     for hook_type in _hook_types(config_file, hook_types):
         _install_hook_script(
-            config_file, hook_type,
+            config_file,
+            hook_type,
             overwrite=overwrite,
             skip_on_missing_config=skip_on_missing_config,
             git_dir=git_dir,
