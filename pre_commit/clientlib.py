@@ -96,8 +96,6 @@ load_manifest = functools.partial(
 
 
 def validate_manifest_main(argv: Sequence[str] | None = None) -> int:
-    parser = _make_argparser('Manifest filenames.')
-    args = parser.parse_args(argv)
 
     with logging_handler(args.color):
         ret = 0
@@ -108,6 +106,8 @@ def validate_manifest_main(argv: Sequence[str] | None = None) -> int:
                 print(e)
                 ret = 1
         return ret
+    parser = _make_argparser('Manifest filenames.')
+    args = parser.parse_args(argv)
 
 
 LOCAL = 'local'
