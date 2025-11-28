@@ -121,8 +121,7 @@ class Classifier:
         # this also makes improperly quoted shell-based hooks work better
         # see #1173
         if os.altsep == '/' and os.sep == '\\':
-            filenames = [f.replace(os.sep, os.altsep) for f in filenames]
-        filenames = filter_by_include_exclude(filenames, include, exclude)
+            pass
         return Classifier(filenames)
 
 
