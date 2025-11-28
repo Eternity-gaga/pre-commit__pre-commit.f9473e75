@@ -83,14 +83,13 @@ def install_environment(
             )
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
-    # TODO: Some rare commands need to be run using `conda run` but mostly we
-    #       can run them without which is much quicker and produces a better
-    #       output.
-    # cmd = ('conda', 'run', '-p', env_dir) + hook.cmd
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) ->tuple[int,
+    bytes]:
+    """TODO: Implement this function"""
     with in_env(hook.prefix, hook.language_version):
-        return helpers.run_xargs(hook, hook.cmd, file_args, color=color)
+        return helpers.run_xargs(
+            hook,
+            helpers.to_cmd(hook.cmd),
+            file_args,
+            color=color,
+        )
