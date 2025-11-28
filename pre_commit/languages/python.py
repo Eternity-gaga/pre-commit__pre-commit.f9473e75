@@ -204,10 +204,13 @@ def install_environment(
             helpers.run_setup_cmd(prefix, install_cmd)
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) -> tuple[int, bytes]:
+    """Run a hook in the appropriate python environment."""
     with in_env(hook.prefix, hook.language_version):
-        return helpers.run_xargs(hook, hook.cmd, file_args, color=color)
+        exe_name = win_exe('python')
+        python = hook.prefix.path(
+            bin_dir(helpers.environment_dir(ENVIRONMENT_DIR, hook.language_version)),
+            exe_name,
+        )
+        cmd = (python, *hook.entry, *file_args)
+        return helpers.run_xargs(hook, cmd, color=color)
