@@ -100,10 +100,19 @@ def use_color(setting: str) -> bool:
     )
 
 
-def add_color_option(parser: argparse.ArgumentParser) -> None:
+def add_color_option(parser: argparse.ArgumentParser) ->None:
+    """Add a color option to the argument parser.
+
+    Args:
+        parser: The argument parser to add the color option to.
+    """
     parser.add_argument(
-        '--color', default=os.environ.get('PRE_COMMIT_COLOR', 'auto'),
-        type=use_color,
-        metavar='{' + ','.join(COLOR_CHOICES) + '}',
-        help='Whether to use color in output.  Defaults to `%(default)s`.',
+        '-c', '--color',
+        default='auto',
+        choices=COLOR_CHOICES,
+        help=(
+            'Whether to use color in output.  "auto" will use color when '
+            'outputting to a terminal and the terminal supports ANSI colors. '
+            'Default: auto'
+        ),
     )
