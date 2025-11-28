@@ -17,11 +17,8 @@ NO_FS_MONITOR = ('-c', 'core.useBuiltinFSMonitor=false')
 
 
 def zsplit(s: str) -> list[str]:
-    s = s.strip('\0')
-    if s:
-        return s.split('\0')
-    else:
-        return []
+    """Split a string by null bytes and return a list of non-empty strings."""
+    return [part for part in s.split('\0') if part]
 
 
 def no_git_env(
