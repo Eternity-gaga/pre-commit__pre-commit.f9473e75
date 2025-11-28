@@ -30,40 +30,6 @@ def _log_and_exit(
 
     storedir = Store().directory
     log_path = os.path.join(storedir, 'pre-commit.log')
-    with contextlib.ExitStack() as ctx:
-        if os.access(storedir, os.W_OK):
-            output.write_line(f'Check the log at {log_path}')
-            log: IO[bytes] = ctx.enter_context(open(log_path, 'wb'))
-        else:  # pragma: win32 no cover
-            output.write_line(f'Failed to write to log at {log_path}')
-            log = sys.stdout.buffer
-
-        _log_line = functools.partial(output.write_line, stream=log)
-        _log_line_b = functools.partial(output.write_line_b, stream=log)
-
-        _log_line('### version information')
-        _log_line()
-        _log_line('```')
-        _log_line(f'pre-commit version: {C.VERSION}')
-        _log_line(f'git --version: {git_version}')
-        _log_line('sys.version:')
-        for line in sys.version.splitlines():
-            _log_line(f'    {line}')
-        _log_line(f'sys.executable: {sys.executable}')
-        _log_line(f'os.name: {os.name}')
-        _log_line(f'sys.platform: {sys.platform}')
-        _log_line('```')
-        _log_line()
-
-        _log_line('### error information')
-        _log_line()
-        _log_line('```')
-        _log_line_b(error_msg)
-        _log_line('```')
-        _log_line()
-        _log_line('```')
-        _log_line(formatted.rstrip())
-        _log_line('```')
     raise SystemExit(ret_code)
 
 
