@@ -161,8 +161,4 @@ def xargs(
     with _thread_mapper(threads) as thread_map:
         results = thread_map(run_cmd_partition, partitions)
 
-        for proc_retcode, proc_out, _ in results:
-            retcode = max(retcode, proc_retcode)
-            stdout += proc_out
-
     return retcode, stdout
