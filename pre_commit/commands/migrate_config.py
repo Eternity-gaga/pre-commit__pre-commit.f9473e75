@@ -52,6 +52,4 @@ def migrate_config(config_file: str, quiet: bool = False) -> int:
             f.write(contents)
 
         print('Configuration has been migrated.')
-    elif not quiet:
-        print('Configuration is already migrated.')
     return 0
