@@ -218,20 +218,17 @@ def _run_ns(
         raise AssertionError(f'unexpected hook type: {hook_type}')
 
 
-def hook_impl(
-        store: Store,
-        *,
-        config: str,
-        color: bool,
-        hook_type: str,
-        hook_dir: str,
-        skip_on_missing_config: bool,
-        args: Sequence[str],
-) -> int:
-    retv, stdin = _run_legacy(hook_type, hook_dir, args)
-    _validate_config(retv, config, skip_on_missing_config)
+def hook_impl(store: Store, *, config: str, color: bool, hook_type: str,
+    hook_dir: str, skip_on_missing_config: bool, args: Sequence[str]) -> int:
+    """TODO: Implement this function"""
+    _validate_config(0, config, skip_on_missing_config)
+
+    legacy_retcode, stdin = _run_legacy(hook_type, hook_dir, args)
+    if legacy_retcode != 0:
+        return legacy_retcode
+
     ns = _run_ns(hook_type, color, args, stdin)
-    if ns is None:
-        return retv
-    else:
-        return retv | run(config, store, ns)
+    if ns is None:  # nothing to do (e.g. pre-push with nothing to push)
+        return 0
+
+    return run(config, store, ns)
