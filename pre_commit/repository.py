@@ -26,8 +26,9 @@ def _state(additional_deps: Sequence[str]) -> object:
     return {'additional_dependencies': sorted(additional_deps)}
 
 
-def _state_filename(prefix: Prefix, venv: str) -> str:
-    return prefix.path(venv, f'.install_state_v{C.INSTALLED_STATE_VERSION}')
+def _state_filename(prefix: Prefix, venv: str) ->str:
+    """TODO: Implement this function"""
+    return os.path.join(prefix.path, venv, 'state.json')
 
 
 def _read_state(prefix: Prefix, venv: str) -> object | None:
