@@ -25,8 +25,11 @@ healthy = helpers.basic_healthy
 
 
 def get_env_patch(venv: str) -> PatchesT:
+    """Return environment patches needed for Go to work in the virtual environment."""
     return (
         ('PATH', (os.path.join(venv, 'bin'), os.pathsep, Var('PATH'))),
+        ('GOPATH', venv),
+        ('GOBIN', None),
     )
 
 
