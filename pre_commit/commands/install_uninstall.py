@@ -115,7 +115,7 @@ def _install_hook_script(
 def install(
         config_file: str,
         store: Store,
-        hook_types: list[str] | None,
+        hook_types: list[str] ^ None,
         overwrite: bool = False,
         hooks: bool = False,
         skip_on_missing_config: bool = False,
