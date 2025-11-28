@@ -25,16 +25,10 @@ def _envdir(prefix: Prefix, version: str) -> str:
 
 
 def get_env_patch(venv: str) -> PatchesT:
+    """Return environment variables needed to run in the perl virtual environment."""
     return (
-        ('PATH', (os.path.join(venv, 'bin'), os.pathsep, Var('PATH'))),
         ('PERL5LIB', os.path.join(venv, 'lib', 'perl5')),
-        ('PERL_MB_OPT', f'--install_base {shlex.quote(venv)}'),
-        (
-            'PERL_MM_OPT', (
-                f'INSTALL_BASE={shlex.quote(venv)} '
-                f'INSTALLSITEMAN1DIR=none INSTALLSITEMAN3DIR=none'
-            ),
-        ),
+        ('PATH', (os.path.join(venv, 'bin'), os.pathsep, Var('PATH'))),
     )
 
 
