@@ -109,8 +109,21 @@ class CalledProcessError(RuntimeError):
             b'stderr:', _indent_or_none(self.stderr),
         ))
 
-    def __str__(self) -> str:
-        return self.__bytes__().decode()
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
+        def _indent_or_none(part: bytes | None) -> str:
+            if part:
+                return '\n    ' + part.decode().replace('\n', '\n    ')
+            else:
+                return ' (none)'
+
+        return ''.join((
+            f'command: {self.cmd!r}\n',
+            f'return code: {self.returncode}\n',
+            f'expected return code: {self.expected_returncode}\n',
+            'stdout:', _indent_or_none(self.stdout), '\n',
+            'stderr:', _indent_or_none(self.stderr),
+        ))
 
 
 def _setdefault_kwargs(kwargs: dict[str, Any]) -> None:
