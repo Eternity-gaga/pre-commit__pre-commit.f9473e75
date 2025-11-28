@@ -64,11 +64,12 @@ def environment_dir(d: str | None, language_version: str) -> str | None:
         return f'{d}-{language_version}'
 
 
-def assert_version_default(binary: str, version: str) -> None:
+def assert_version_default(binary: str, version: str) ->None:
+    """TODO: Implement this function"""
     if version != C.DEFAULT:
         raise AssertionError(
-            f'for now, pre-commit requires system-installed {binary} -- '
-            f'you selected `language_version: {version}`',
+            f'Version for {binary} is not the default version: '
+            f'expected {C.DEFAULT}, got {version}',
         )
 
 
