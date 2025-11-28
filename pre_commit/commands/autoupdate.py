@@ -131,12 +131,6 @@ def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
         assert match is not None
         new_rev_s = yaml_dump({'rev': rev_info.rev}, default_style=match[3])
         new_rev = new_rev_s.split(':', 1)[1].strip()
-        if rev_info.frozen is not None:
-            comment = f'  # frozen: {rev_info.frozen}'
-        elif match[5].strip().startswith('# frozen:'):
-            comment = ''
-        else:
-            comment = match[5]
         lines[idx] = f'{match[1]}rev:{match[2]}{new_rev}{comment}{match[6]}'
 
     with open(path, 'w', newline='') as f:
