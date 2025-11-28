@@ -112,35 +112,19 @@ def _install_ruby(
         helpers.run_setup_cmd(prefix, ('rbenv', 'install', version))
 
 
-def install_environment(
-        prefix: Prefix, version: str, additional_dependencies: Sequence[str],
-) -> None:
-    additional_dependencies = tuple(additional_dependencies)
-    directory = helpers.environment_dir(ENVIRONMENT_DIR, version)
-    with clean_path_on_failure(prefix.path(directory)):
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) ->None:
+    """Install a Ruby environment using rbenv."""
+    envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
+    with clean_path_on_failure(envdir):
         if version != 'system':  # pragma: win32 no cover
             _install_rbenv(prefix, version)
-            with in_env(prefix, version):
-                # Need to call this before installing so rbenv's directories
-                # are set up
-                helpers.run_setup_cmd(prefix, ('rbenv', 'init', '-'))
-                if version != C.DEFAULT:
-                    _install_ruby(prefix, version)
-                # Need to call this after installing to set up the shims
-                helpers.run_setup_cmd(prefix, ('rbenv', 'rehash'))
+            _install_ruby(prefix, version)
 
-        with in_env(prefix, version):
-            helpers.run_setup_cmd(
-                prefix, ('gem', 'build', *prefix.star('.gemspec')),
-            )
-            helpers.run_setup_cmd(
-                prefix,
-                (
-                    'gem', 'install',
-                    '--no-document', '--no-format-executable',
-                    *prefix.star('.gem'), *additional_dependencies,
-                ),
-            )
+        # Install additional dependencies
+        if additional_dependencies:
+            cmd = ('gem', 'install', *additional_dependencies)
+            helpers.run_setup_cmd(prefix, cmd)
 
 
 def run_hook(
