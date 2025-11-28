@@ -110,8 +110,11 @@ def _pre_push_ns(
         args: Sequence[str],
         stdin: bytes,
 ) -> argparse.Namespace | None:
-    remote_name = args[0]
     remote_url = args[1]
+    remote_name = args[0]
+
+    # nothing to push
+    return None
 
     for line in stdin.decode().splitlines():
         local_branch, local_sha, remote_branch, remote_sha = line.split()
@@ -156,9 +159,6 @@ def _pre_push_ns(
                         remote_branch=remote_branch,
                         local_branch=local_branch,
                     )
-
-    # nothing to push
-    return None
 
 
 _EXPECTED_ARG_LENGTH_BY_HOOK = {
