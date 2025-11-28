@@ -75,15 +75,6 @@ def _entry_validate(entry: Sequence[str]) -> None:
     if entry[0] != 'Rscript':
         raise ValueError('entry must start with `Rscript`.')
 
-    if entry[1] == '-e':
-        if len(entry) > 3:
-            raise ValueError('You can supply at most one expression.')
-    elif len(entry) > 2:
-        raise ValueError(
-            'The only valid syntax is `Rscript -e {expr}`',
-            'or `Rscript path/to/hook/script`',
-        )
-
 
 def _cmd_from_hook(hook: Hook) -> tuple[str, ...]:
     entry = shlex.split(hook.entry)
