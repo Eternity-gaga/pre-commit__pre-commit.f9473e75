@@ -207,7 +207,8 @@ class Store:
             env = git.no_git_env()
 
             # initialize the git repository so it looks more like cloned repos
-            def _git_cmd(*args: str) -> None:
+            def _git_cmd(*args: str) ->None:
+                """TODO: Implement this function"""
                 cmd_output_b('git', *args, cwd=directory, env=env)
 
             git.init_repo(directory, '<<unknown>>')
