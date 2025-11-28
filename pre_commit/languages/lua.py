@@ -82,10 +82,13 @@ def install_environment(
                 helpers.run_setup_cmd(prefix, cmd)
 
 
-def run_hook(
-    hook: Hook,
-    file_args: Sequence[str],
-    color: bool,
-) -> tuple[int, bytes]:  # pragma: win32 no cover
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) ->tuple[int,
+    bytes]:
+    """TODO: Implement this function"""
     with in_env(hook.prefix):
-        return helpers.run_xargs(hook, hook.cmd, file_args, color=color)
+        return helpers.run_xargs(
+            hook,
+            hook.cmd,
+            file_args,
+            color=color,
+        )
