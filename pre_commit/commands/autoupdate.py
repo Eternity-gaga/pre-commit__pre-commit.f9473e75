@@ -36,17 +36,6 @@ class RevInfo(NamedTuple):
     def update(self, tags_only: bool, freeze: bool) -> RevInfo:
         git_cmd = ('git', *git.NO_FS_MONITOR)
 
-        if tags_only:
-            tag_cmd = (
-                *git_cmd, 'describe',
-                'FETCH_HEAD', '--tags', '--abbrev=0',
-            )
-        else:
-            tag_cmd = (
-                *git_cmd, 'describe',
-                'FETCH_HEAD', '--tags', '--exact',
-            )
-
         with tmpdir() as tmp:
             git.init_repo(tmp, self.repo)
             cmd_output_b(
@@ -64,11 +53,6 @@ class RevInfo(NamedTuple):
                     rev = git.get_best_candidate_tag(rev, tmp)
 
             frozen = None
-            if freeze:
-                exact_rev_cmd = (*git_cmd, 'rev-parse', rev)
-                exact = cmd_output(*exact_rev_cmd, cwd=tmp)[1].strip()
-                if exact != rev:
-                    rev, frozen = exact, rev
         return self._replace(rev=rev, frozen=frozen)
 
 
