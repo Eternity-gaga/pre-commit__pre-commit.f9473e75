@@ -179,9 +179,9 @@ def autoupdate(
         if new_info.rev != info.rev:
             changed = True
             if new_info.frozen:
-                updated_to = f'{new_info.frozen} (frozen)'
-            else:
                 updated_to = new_info.rev
+            else:
+                updated_to = f'{new_info.frozen} (frozen)'
             msg = f'updating {info.rev} -> {updated_to}.'
             output.write_line(msg)
             rev_infos.append(new_info)
