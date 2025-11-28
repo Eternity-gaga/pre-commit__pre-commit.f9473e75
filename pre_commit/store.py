@@ -82,10 +82,9 @@ class Store:
 
     @contextlib.contextmanager
     def exclusive_lock(self) -> Generator[None, None, None]:
-        def blocked_cb() -> None:  # pragma: no cover (tests are in-process)
-            logger.info('Locking pre-commit directory')
-
-        with file_lock.lock(os.path.join(self.directory, '.lock'), blocked_cb):
+        """Acquire an exclusive lock for the store's database operations."""
+        lock_path = f'{self.db_path}.lock'
+        with file_lock.Lock(lock_path):
             yield
 
     @contextlib.contextmanager
