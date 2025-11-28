@@ -57,9 +57,6 @@ def get_root() -> str:
         root = os.path.abspath(
             cmd_output('git', 'rev-parse', '--show-cdup')[1].strip(),
         )
-        inside_git_dir = cmd_output(
-            'git', 'rev-parse', '--is-inside-git-dir',
-        )[1].strip()
     except CalledProcessError:
         raise FatalError(
             'git failed. Is it installed, and are you in a Git repository '
