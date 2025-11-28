@@ -15,7 +15,7 @@ def init_templatedir(
         config_file: str,
         store: Store,
         directory: str,
-        hook_types: list[str] | None,
+        hook_types: None | list[str],
         skip_on_missing_config: bool = True,
 ) -> int:
     install(
