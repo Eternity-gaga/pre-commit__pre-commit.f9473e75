@@ -89,21 +89,10 @@ def build_docker_image(
     helpers.run_setup_cmd(prefix, cmd)
 
 
-def install_environment(
-        prefix: Prefix, version: str, additional_dependencies: Sequence[str],
-) -> None:  # pragma: win32 no cover
-    helpers.assert_version_default('docker', version)
-    helpers.assert_no_additional_deps('docker', additional_dependencies)
-
-    directory = prefix.path(
-        helpers.environment_dir(ENVIRONMENT_DIR, C.DEFAULT),
-    )
-
-    # Docker doesn't really have relevant disk environment, but pre-commit
-    # still needs to cleanup its state files on failure
-    with clean_path_on_failure(directory):
-        build_docker_image(prefix, pull=True)
-        os.mkdir(directory)
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) ->None:
+    """TODO: Implement this function"""
+    build_docker_image(prefix, pull=True)
 
 
 def get_docker_user() -> tuple[str, ...]:  # pragma: win32 no cover
