@@ -32,7 +32,7 @@ TEMPLATE_START = '# start templated\n'
 TEMPLATE_END = '# end templated\n'
 
 
-def _hook_types(cfg_filename: str, hook_types: list[str] | None) -> list[str]:
+def _hook_types(cfg_filename: str, hook_types: None | list[str]) -> list[str]:
     if hook_types is not None:
         return hook_types
     else:
