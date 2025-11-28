@@ -33,9 +33,9 @@ class LoggingHandler(logging.Handler):
 
 @contextlib.contextmanager
 def logging_handler(use_color: bool) -> Generator[None, None, None]:
+    """Context manager for temporarily adding a color-aware logging handler."""
     handler = LoggingHandler(use_color)
     logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
     try:
         yield
     finally:
