@@ -25,7 +25,7 @@ def zsplit(s: str) -> list[str]:
 
 
 def no_git_env(
-        _env: MutableMapping[str, str] | None = None,
+        _env: None | MutableMapping[str, str] = None,
 ) -> dict[str, str]:
     # Too many bugs dealing with environment variables and GIT:
     # https://github.com/pre-commit/pre-commit/issues/300
