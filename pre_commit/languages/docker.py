@@ -113,16 +113,15 @@ def get_docker_user() -> tuple[str, ...]:  # pragma: win32 no cover
         return ()
 
 
-def docker_cmd() -> tuple[str, ...]:  # pragma: win32 no cover
+def docker_cmd() ->tuple[str, ...]:
+    """TODO: Implement this function"""
     return (
         'docker', 'run',
-        '--rm',
         *get_docker_user(),
-        # https://docs.docker.com/engine/reference/commandline/run/#mount-volumes-from-container-volumes-from
-        # The `Z` option tells Docker to label the content with a private
-        # unshared label. Only the current container can use a private volume.
-        '-v', f'{_get_docker_path(os.getcwd())}:/src:rw,Z',
-        '--workdir', '/src',
+        '-it',
+        '--rm',
+        '-v', f'{os.getcwd()}:{os.getcwd()}',
+        '-w', os.getcwd(),
     )
 
 
