@@ -177,27 +177,27 @@ class MigrateShaToRev:
     @staticmethod
     def _cond(key: str) -> cfgv.Conditional:
         return cfgv.Conditional(
-            key, cfgv.check_string,
-            condition_key='repo',
-            condition_value=cfgv.NotIn(LOCAL, META),
-            ensure_absent=True,
+            key, cfgv.check_string, '',
+            'repo', cfgv.NotIn(LOCAL, META),
+            False,
         )
 
     def check(self, dct: dict[str, Any]) -> None:
-        if dct.get('repo') in {LOCAL, META}:
-            self._cond('rev').check(dct)
-            self._cond('sha').check(dct)
-        elif 'sha' in dct and 'rev' in dct:
-            raise cfgv.ValidationError('Cannot specify both sha and rev')
-        elif 'sha' in dct:
-            self._cond('sha').check(dct)
-        else:
-            self._cond('rev').check(dct)
+        if 'sha' in dct and self.key in dct and dct['sha'] != dct[self.key]:
+            raise cfgv.ValidationError(
+                f'Cannot specify both `sha` and `{self.key}` for repo '
+                f'{dct["repo"]!r} unless they match',
+            )
 
     def apply_default(self, dct: dict[str, Any]) -> None:
-        if 'sha' in dct:
-            dct['rev'] = dct.pop('sha')
-
+        if self.key not in dct and 'sha' in dct:
+            dct[self.key] = dct['sha']
+            logger.warning(
+                f'`sha` is deprecated in favor of `{self.key}`.  '
+                f'Automatically migrating sha -> {self.key} for repo '
+                f'{dct["repo"]!r}.  This warning will go away in a future '
+                f'version of pre-commit.',
+            )
     remove_default = cfgv.Required.remove_default
 
 
