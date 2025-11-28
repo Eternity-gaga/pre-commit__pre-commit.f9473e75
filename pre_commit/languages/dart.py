@@ -76,10 +76,6 @@ def install_environment(
         for dep_s in additional_dependencies:
             with tempfile.TemporaryDirectory() as dep_tmp:
                 dep, _, version = dep_s.partition(':')
-                if version:
-                    dep_cmd: tuple[str, ...] = (dep, '--version', version)
-                else:
-                    dep_cmd = (dep,)
 
                 helpers.run_setup_cmd(
                     prefix,
