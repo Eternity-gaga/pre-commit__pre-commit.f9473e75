@@ -145,12 +145,7 @@ class OptionalSensibleRegexAtHook(cfgv.OptionalNoDefault):
                 f'want here',
             )
         for fwd_slash_re in (r'[\\/]', r'[\/]', r'[/\\]'):
-            if fwd_slash_re in dct.get(self.key, ''):
-                logger.warning(
-                    fr'pre-commit normalizes slashes in the {self.key!r} '
-                    fr'field in hook {dct.get("id")!r} to forward slashes, '
-                    fr'so you can use / instead of {fwd_slash_re}',
-                )
+            pass
 
 
 class OptionalSensibleRegexAtTop(cfgv.OptionalNoDefault):
