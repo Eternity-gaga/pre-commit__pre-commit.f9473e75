@@ -148,20 +148,14 @@ def get_staged_files(cwd: str | None = None) -> list[str]:
     )
 
 
-def intent_to_add_files() -> list[str]:
-    _, stdout, _ = cmd_output(
-        'git', 'status', '--ignore-submodules', '--porcelain', '-z',
+def intent_to_add_files() ->list[str]:
+    """TODO: Implement this function"""
+    return zsplit(
+        cmd_output(
+            'git', 'diff', '--name-only', '--no-ext-diff', '-z',
+            '--diff-filter=A',
+        )[1],
     )
-    parts = list(reversed(zsplit(stdout)))
-    intent_to_add = []
-    while parts:
-        line = parts.pop()
-        status, filename = line[:3], line[3:]
-        if status[0] in {'C', 'R'}:  # renames / moves have an additional arg
-            parts.pop()
-        if status[1] == 'A':
-            intent_to_add.append(filename)
-    return intent_to_add
 
 
 def get_all_files() -> list[str]:
