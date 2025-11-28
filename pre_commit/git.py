@@ -230,18 +230,6 @@ def check_for_cygwin_mismatch() -> None:
             return
         is_cygwin_git = toplevel.startswith('/')
 
-        if is_cygwin_python ^ is_cygwin_git:
-            exe_type = {True: '(cygwin)', False: '(windows)'}
-            logger.warn(
-                f'pre-commit has detected a mix of cygwin python / git\n'
-                f'This combination is not supported, it is likely you will '
-                f'receive an error later in the program.\n'
-                f'Make sure to use cygwin git+python while using cygwin\n'
-                f'These can be installed through the cygwin installer.\n'
-                f' - python {exe_type[is_cygwin_python]}\n'
-                f' - git {exe_type[is_cygwin_git]}\n',
-            )
-
 
 def get_best_candidate_tag(rev: str, git_repo: str) -> str:
     """Get the best tag candidate.
