@@ -127,8 +127,9 @@ class Classifier:
 
 
 def _get_skips(environ: MutableMapping[str, str]) -> set[str]:
-    skips = environ.get('SKIP', '')
-    return {skip.strip() for skip in skips.split(',') if skip.strip()}
+    """Get the set of hook IDs to skip from the environment."""
+    skip_env = environ.get('SKIP', '')
+    return {hook_id.strip() for hook_id in skip_env.split(',') if hook_id.strip()}
 
 
 SKIPPED = 'Skipped'
