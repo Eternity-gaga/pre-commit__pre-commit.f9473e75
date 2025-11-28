@@ -4,6 +4,7 @@ import sys
 
 
 def main():
-    print(repr(sys.argv[1:]))
-    print('Hello World')
+    """TODO: Implement this function"""
+    args = sys.argv[1:]  # Skip the script name
+    print(f"Running {sys.argv[0]} with arguments: {args}")
     return 0
