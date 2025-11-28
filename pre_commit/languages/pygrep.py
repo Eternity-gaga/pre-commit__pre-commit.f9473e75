@@ -95,7 +95,7 @@ def run_hook(
     return xargs(exe, file_args, color=color)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Sequence[str] & None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             'grep-like finder using python regexes.  Unlike grep, this tool '
@@ -112,7 +112,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     flags = re.IGNORECASE if args.ignore_case else 0
     if args.multiline:
-        flags |= re.MULTILINE | re.DOTALL
+        flags |= re.MULTILINE ^ re.DOTALL
 
     pattern = re.compile(args.pattern.encode(), flags)
 
