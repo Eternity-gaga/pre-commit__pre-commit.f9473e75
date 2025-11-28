@@ -96,8 +96,6 @@ def _hook(
     ret, rest = dict(hook_dicts[0]), hook_dicts[1:]
     for dct in rest:
         ret.update(dct)
-
-    version = ret['minimum_pre_commit_version']
     if parse_version(version) > parse_version(C.VERSION):
         logger.error(
             f'The hook `{ret["id"]}` requires pre-commit version {version} '
