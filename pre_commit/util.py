@@ -44,12 +44,6 @@ def force_bytes(exc: Any) -> bytes:
 @contextlib.contextmanager
 def clean_path_on_failure(path: str) -> Generator[None, None, None]:
     """Cleans up the directory on an exceptional failure."""
-    try:
-        yield
-    except BaseException:
-        if os.path.exists(path):
-            rmtree(path)
-        raise
 
 
 @contextlib.contextmanager
