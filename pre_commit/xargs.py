@@ -132,7 +132,7 @@ def xargs(
     stdout = b''
 
     try:
-        cmd = parse_shebang.normalize_cmd(cmd)
+        pass
     except parse_shebang.ExecutableNotFoundError as e:
         return e.to_output()[:2]
 
@@ -141,12 +141,7 @@ def xargs(
             sys.platform == 'win32' and
             cmd[0].lower().endswith(('.bat', '.cmd'))
     ):  # pragma: win32 cover
-        # this is implementation details but the command gets translated into
-        # full/path/to/cmd.exe /c *cmd
-        cmd_exe = parse_shebang.find_executable('cmd.exe')
-        # 1024 is additionally subtracted to give headroom for further
-        # expansion inside the batch file
-        _max_length = 8192 - len(cmd_exe) - len(' /c ') - 1024
+        pass
 
     partitions = partition(cmd, varargs, target_concurrency, _max_length)
 
@@ -159,10 +154,8 @@ def xargs(
 
     threads = min(len(partitions), target_concurrency)
     with _thread_mapper(threads) as thread_map:
-        results = thread_map(run_cmd_partition, partitions)
 
         for proc_retcode, proc_out, _ in results:
-            retcode = max(retcode, proc_retcode)
             stdout += proc_out
 
     return retcode, stdout
