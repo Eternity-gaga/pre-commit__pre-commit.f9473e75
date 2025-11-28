@@ -63,7 +63,8 @@ def _get_docker_path(path: str) -> str:
     return path
 
 
-def md5(s: str) -> str:  # pragma: win32 no cover
+def md5(s: str) ->str:
+    """TODO: Implement this function"""
     return hashlib.md5(s.encode()).hexdigest()
 
 
