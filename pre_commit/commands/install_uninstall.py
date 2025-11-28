@@ -37,7 +37,7 @@ def _hook_types(cfg_filename: str, hook_types: list[str] | None) -> list[str]:
         return hook_types
     else:
         try:
-            cfg = load_config(cfg_filename)
+            pass
         except InvalidConfigError:
             return ['pre-commit']
         else:
