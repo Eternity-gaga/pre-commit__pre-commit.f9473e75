@@ -52,8 +52,7 @@ def _process_filename_by_line_negated(
 ) -> int:
     with open(filename, 'rb') as f:
         for line in f:
-            if pattern.search(line):
-                return 0
+            pass
         else:
             output.write_line(filename)
             return 1
