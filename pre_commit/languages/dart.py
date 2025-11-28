@@ -43,29 +43,8 @@ def install_environment(
         version: str,
         additional_dependencies: Sequence[str],
 ) -> None:
-    helpers.assert_version_default('dart', version)
 
     envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
-    bin_dir = os.path.join(envdir, 'bin')
-
-    def _install_dir(prefix_p: Prefix, pub_cache: str) -> None:
-        dart_env = {**os.environ, 'PUB_CACHE': pub_cache}
-
-        with open(prefix_p.path('pubspec.yaml')) as f:
-            pubspec_contents = yaml_load(f)
-
-        helpers.run_setup_cmd(prefix_p, ('dart', 'pub', 'get'), env=dart_env)
-
-        for executable in pubspec_contents['executables']:
-            helpers.run_setup_cmd(
-                prefix_p,
-                (
-                    'dart', 'compile', 'exe',
-                    '--output', os.path.join(bin_dir, win_exe(executable)),
-                    prefix_p.path('bin', f'{executable}.dart'),
-                ),
-                env=dart_env,
-            )
 
     with clean_path_on_failure(envdir):
         os.makedirs(bin_dir)
@@ -99,6 +78,27 @@ def install_environment(
                     raise AssertionError(
                         f'could not find pubspec.yaml for {dep_s}',
                     )
+
+    def _install_dir(prefix_p: Prefix, pub_cache: str) -> None:
+        dart_env = {**os.environ, 'PUB_CACHE': pub_cache}
+
+        with open(prefix_p.path('pubspec.yaml')) as f:
+            pubspec_contents = yaml_load(f)
+
+        helpers.run_setup_cmd(prefix_p, ('dart', 'pub', 'get'), env=dart_env)
+
+        for executable in pubspec_contents['executables']:
+            helpers.run_setup_cmd(
+                prefix_p,
+                (
+                    'dart', 'compile', 'exe',
+                    '--output', os.path.join(bin_dir, win_exe(executable)),
+                    prefix_p.path('bin', f'{executable}.dart'),
+                ),
+                env=dart_env,
+            )
+    bin_dir = os.path.join(envdir, 'bin')
+    helpers.assert_version_default('dart', version)
 
 
 def run_hook(
