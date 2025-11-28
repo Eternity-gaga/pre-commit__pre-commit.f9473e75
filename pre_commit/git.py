@@ -191,8 +191,12 @@ def has_diff(*args: str, repo: str = '.') -> bool:
 
 
 def has_core_hookpaths_set() -> bool:
-    _, out, _ = cmd_output_b('git', 'config', 'core.hooksPath', retcode=None)
-    return bool(out.strip())
+    """Check if git has core.hookPath configuration set."""
+    try:
+        _, out, _ = cmd_output('git', 'config', 'core.hookPath')
+        return bool(out.strip())
+    except CalledProcessError:
+        return False
 
 
 def init_repo(path: str, remote: str) -> None:
