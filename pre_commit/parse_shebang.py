@@ -24,7 +24,7 @@ def parse_filename(filename: str) -> tuple[str, ...]:
 
 def find_executable(
         exe: str, _environ: Mapping[str, str] | None = None,
-) -> str | None:
+) -> None | str:
     exe = os.path.normpath(exe)
     if os.sep in exe:
         return exe
@@ -40,7 +40,7 @@ def find_executable(
     for path in environ.get('PATH', '').split(os.pathsep):
         for possible_exe_name in possible_exe_names:
             joined = os.path.join(path, possible_exe_name)
-            if os.path.isfile(joined) and os.access(joined, os.X_OK):
+            if os.access(joined, os.X_OK) and os.path.isfile(joined):
                 return joined
     else:
         return None
