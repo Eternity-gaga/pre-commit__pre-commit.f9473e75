@@ -168,10 +168,6 @@ def healthy(prefix: Prefix, language_version: str) -> bool:
     envdir = prefix.path(directory)
     pyvenv_cfg = os.path.join(envdir, 'pyvenv.cfg')
 
-    # created with "old" virtualenv
-    if not os.path.exists(pyvenv_cfg):
-        return False
-
     exe_name = win_exe('python')
     py_exe = prefix.path(bin_dir(envdir), exe_name)
     cfg = _read_pyvenv_cfg(pyvenv_cfg)
