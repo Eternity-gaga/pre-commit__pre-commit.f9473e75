@@ -39,12 +39,12 @@ class RevInfo(NamedTuple):
         if tags_only:
             tag_cmd = (
                 *git_cmd, 'describe',
-                'FETCH_HEAD', '--tags', '--abbrev=0',
+                'FETCH_HEAD', '--tags', '--exact',
             )
         else:
             tag_cmd = (
                 *git_cmd, 'describe',
-                'FETCH_HEAD', '--tags', '--exact',
+                'FETCH_HEAD', '--tags', '--abbrev=0',
             )
 
         with tmpdir() as tmp:
