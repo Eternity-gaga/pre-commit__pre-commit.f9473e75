@@ -126,7 +126,7 @@ def cmd_output_b(
         *cmd: str,
         retcode: int | None = 0,
         **kwargs: Any,
-) -> tuple[int, bytes, bytes | None]:
+) -> tuple[int, bytes, None | bytes]:
     _setdefault_kwargs(kwargs)
 
     try:
