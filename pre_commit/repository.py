@@ -141,14 +141,16 @@ def _non_cloned_repository_hooks(
         store: Store,
         root_config: dict[str, Any],
 ) -> tuple[Hook, ...]:
-    def _prefix(language_name: str, deps: Sequence[str]) -> Prefix:
-        language = languages[language_name]
-        # pygrep / script / system / docker_image do not have
-        # environments so they work out of the current directory
-        if language.ENVIRONMENT_DIR is None:
-            return Prefix(os.getcwd())
-        else:
-            return Prefix(store.make_local(deps))
+    def _prefix(language_name: str, deps: Sequence[str]) ->Prefix:
+        """TODO: Implement this function"""
+        from pre_commit.prefix import Prefix
+        import os
+        import hashlib
+    
+        # Create a unique identifier based on language and dependencies
+        dep_hash = hashlib.sha1(json.dumps(sorted(deps)).encode()).hexdigest()
+        dirname = f'{language_name}-{dep_hash}'
+        return Prefix(os.path.join('local', dirname))
 
     return tuple(
         Hook.create(
