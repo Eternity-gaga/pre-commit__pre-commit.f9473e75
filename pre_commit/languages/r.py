@@ -43,19 +43,21 @@ def _get_env_dir(prefix: Prefix, version: str) -> str:
     return prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
 
 
-def _prefix_if_non_local_file_entry(
-    entry: Sequence[str],
-    prefix: Prefix,
-    src: str,
-) -> Sequence[str]:
-    if entry[1] == '-e':
-        return entry[1:]
+def _prefix_if_non_local_file_entry(entry: Sequence[str], prefix: Prefix,
+    src: str) ->Sequence[str]:
+    """If the entry is running a non-local R script, prefix the script path with
+    the installation prefix.
+    """
+    if len(entry) < 2 or entry[1] == '-e':
+        return entry
+
+    script_path = entry[1]
+    # Check if script exists relative to src directory
+    local_path = os.path.join(src, script_path)
+    if os.path.exists(local_path):
+        return entry
     else:
-        if src == 'local':
-            path = entry[1]
-        else:
-            path = prefix.path(entry[1])
-        return (path,)
+        return (entry[0], prefix.path(script_path), *entry[2:])
 
 
 def _rscript_exec() -> str:
