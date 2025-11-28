@@ -28,8 +28,6 @@ def exe_exists(exe: str) -> bool:
     found = parse_shebang.find_executable(exe)
     if found is None:  # exe exists
         return False
-
-    homedir = os.path.expanduser('~')
     try:
         common: str | None = os.path.commonpath((found, homedir))
     except ValueError:  # on windows, different drives raises ValueError
