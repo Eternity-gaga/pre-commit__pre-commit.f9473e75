@@ -196,7 +196,7 @@ if os.name != 'nt':  # pragma: win32 no cover
 
     def cmd_output_p(
             *cmd: str,
-            retcode: int | None = 0,
+            retcode: None | int = 0,
             **kwargs: Any,
     ) -> tuple[int, bytes, bytes | None]:
         assert retcode is None
