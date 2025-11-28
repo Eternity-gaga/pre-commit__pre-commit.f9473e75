@@ -11,7 +11,14 @@ type Config struct {
 }
 
 func main() {
-	var conf Config
-	toml.Decode("What = 'world'\n", &conf)
-	fmt.Printf("hello %v\n", conf.What)
+	// Sample TOML data
+	tomlData := `What = "Hello, World!"`
+
+	var config Config
+	if _, err := toml.Decode(tomlData, &config); err != nil {
+		fmt.Println("Error decoding TOML:", err)
+		return
+	}
+
+	fmt.Println("Decoded config:", config.What)
 }
