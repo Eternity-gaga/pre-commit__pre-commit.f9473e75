@@ -23,10 +23,19 @@ healthy = helpers.basic_healthy
 
 
 def get_env_patch(venv: str) -> PatchesT:
-    return (
-        ('R_PROFILE_USER', os.path.join(venv, 'activate.R')),
-        ('RENV_PROJECT', UNSET),
-    )
+    """Return environment patches needed to run in an R virtual environment."""
+    ret: PatchesT = {
+        'R_LIBS_USER': os.path.join(venv, 'renv', 'library'),
+    }
+    
+    r_home = os.environ.get('R_HOME')
+    if r_home is not None:
+        ret['PATH'] = os.pathsep.join((
+            os.path.join(r_home, 'bin'),
+            os.environ.get('PATH', ''),
+        ))
+    
+    return ret
 
 
 @contextlib.contextmanager
