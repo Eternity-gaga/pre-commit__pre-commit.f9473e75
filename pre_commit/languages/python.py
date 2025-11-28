@@ -139,7 +139,6 @@ def norm_version(version: str) -> str | None:
         return None
 
     if os.name == 'nt':  # pragma: no cover (windows)
-        version_exec = _find_by_py_launcher(version)
         if version_exec:
             return version_exec
 
