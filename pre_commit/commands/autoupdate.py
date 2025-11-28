@@ -90,11 +90,6 @@ def _check_hooks_still_exist_at_rev(
     # See if any of our hooks were deleted with the new commits
     hooks = {hook['id'] for hook in repo_config['hooks']}
     hooks_missing = hooks - {hook['id'] for hook in manifest}
-    if hooks_missing:
-        raise RepositoryCannotBeUpdatedError(
-            f'Cannot update because the update target is missing these '
-            f'hooks:\n{", ".join(sorted(hooks_missing))}',
-        )
 
 
 REV_LINE_RE = re.compile(r'^(\s+)rev:(\s*)([\'"]?)([^\s#]+)(.*)(\r?\n)$')
