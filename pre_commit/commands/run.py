@@ -56,16 +56,28 @@ def _full_msg(
     return f'{start}{dots}{postfix}{end}\n'
 
 
-def filter_by_include_exclude(
-        names: Collection[str],
-        include: str,
-        exclude: str,
-) -> list[str]:
-    include_re, exclude_re = re.compile(include), re.compile(exclude)
+def filter_by_include_exclude(names: Collection[str], include: str, exclude:
+    str) ->list[str]:
+    """Filter filenames based on include and exclude patterns.
+    
+    Args:
+        names: Collection of filenames to filter
+        include: Regex pattern for files to include
+        exclude: Regex pattern for files to exclude
+    Returns:
+        List of filenames that match include pattern but not exclude pattern
+    """
+    include_re = re.compile(include)
+    exclude_re = re.compile(exclude)
+    
+    included = [
+        name for name in names
+        if include_re.search(name)
+    ]
+    
     return [
-        filename for filename in names
-        if include_re.search(filename)
-        if not exclude_re.search(filename)
+        name for name in included
+        if not exclude_re.search(name)
     ]
 
 
