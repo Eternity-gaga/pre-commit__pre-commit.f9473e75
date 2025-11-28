@@ -68,14 +68,13 @@ def get_env_patch(
 
 
 @contextlib.contextmanager
-def in_env(
-        prefix: Prefix,
-        language_version: str,
-) -> Generator[None, None, None]:
-    envdir = prefix.path(
-        helpers.environment_dir(ENVIRONMENT_DIR, language_version),
-    )
-    with envcontext(get_env_patch(envdir, language_version)):
+def in_env(prefix: Prefix, language_version: str) ->Generator[None, None, None
+    ]:
+    """TODO: Implement this function"""
+    envdir = helpers.environment_dir(ENVIRONMENT_DIR, language_version)
+    env = prefix.path(envdir)
+    patches = get_env_patch(env, language_version)
+    with envcontext(patches):
         yield
 
 
