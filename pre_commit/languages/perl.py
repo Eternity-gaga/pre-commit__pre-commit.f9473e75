@@ -59,10 +59,7 @@ def install_environment(
             )
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) -> tuple[int, bytes]:
+    """Run a perl hook by executing the command with the given file arguments."""
     with in_env(hook.prefix, hook.language_version):
         return helpers.run_xargs(hook, hook.cmd, file_args, color=color)
