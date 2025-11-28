@@ -363,25 +363,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 hook_types=args.hook_types,
                 skip_on_missing_config=args.allow_missing_config,
             )
-        elif args.command == 'install-hooks':
-            return install_hooks(args.config, store)
-        elif args.command == 'migrate-config':
-            return migrate_config(args.config)
-        elif args.command == 'run':
-            return run(args.config, store, args)
-        elif args.command == 'sample-config':
-            return sample_config()
-        elif args.command == 'try-repo':
-            return try_repo(args)
-        elif args.command == 'uninstall':
-            return uninstall(
-                config_file=args.config,
-                hook_types=args.hook_types,
-            )
-        else:
-            raise NotImplementedError(
-                f'Command {args.command} not implemented.',
-            )
 
         raise AssertionError(
             f'Command {args.command} failed to exit with a returncode',
