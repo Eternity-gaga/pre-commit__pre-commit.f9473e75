@@ -107,7 +107,6 @@ def make_config_from_repo(repo_path, rev=None, hooks=None, check=True):
     if check:
         wrapped = validate({'repos': [config]}, CONFIG_SCHEMA)
         wrapped = apply_defaults(wrapped, CONFIG_SCHEMA)
-        config, = wrapped['repos']
         return config
     else:
         return config
