@@ -43,10 +43,11 @@ def git_dir(tempdir_factory):
 
 
 def make_repo(tempdir_factory, repo_source):
+    """Create a git repository from repo_source and return its path."""
     path = git_dir(tempdir_factory)
-    copy_tree_to_path(get_resource_path(repo_source), path)
+    copy_tree_to_path(repo_source, path)
     cmd_output('git', 'add', '.', cwd=path)
-    git_commit(msg=make_repo.__name__, cwd=path)
+    git_commit(msg='Initial commit', cwd=path)
     return path
 
 
