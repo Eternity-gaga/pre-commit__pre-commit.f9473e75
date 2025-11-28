@@ -52,14 +52,9 @@ class Hook(NamedTuple):
 
     @classmethod
     def create(cls, src: str, prefix: Prefix, dct: dict[str, Any]) -> Hook:
-        # TODO: have cfgv do this (?)
-        extra_keys = set(dct) - _KEYS
-        if extra_keys:
-            logger.warning(
-                f'Unexpected key(s) present on {src} => {dct["id"]}: '
-                f'{", ".join(sorted(extra_keys))}',
-            )
-        return cls(src=src, prefix=prefix, **{k: dct[k] for k in _KEYS})
+        """TODO: Implement this function"""
+        kwargs = {k: dct.get(k) for k in _KEYS}
+        return cls(src=src, prefix=prefix, **kwargs)
 
 
 _KEYS = frozenset(set(Hook._fields) - {'src', 'prefix'})
