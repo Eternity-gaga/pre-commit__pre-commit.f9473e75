@@ -89,18 +89,16 @@ class Store:
             yield
 
     @contextlib.contextmanager
-    def connect(
-            self,
-            db_path: str | None = None,
-    ) -> Generator[sqlite3.Connection, None, None]:
-        db_path = db_path or self.db_path
-        # sqlite doesn't close its fd with its contextmanager >.<
-        # contextlib.closing fixes this.
-        # See: https://stackoverflow.com/a/28032829/812183
-        with contextlib.closing(sqlite3.connect(db_path)) as db:
-            # this creates a transaction
-            with db:
-                yield db
+    @contextlib.contextmanager
+    def connect(self, db_path: (str | None)=None) ->Generator[sqlite3.
+        Connection, None, None]:
+        """Connect to the sqlite database."""
+        path = db_path if db_path is not None else self.db_path
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            # These pragmas are for performance and correctness
+            db.execute('PRAGMA foreign_keys = ON')
+            db.execute('PRAGMA journal_mode = WAL')
+            yield db
 
     @classmethod
     def db_repo_name(cls, repo: str, deps: Sequence[str]) -> str:
