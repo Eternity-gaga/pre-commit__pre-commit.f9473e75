@@ -44,13 +44,16 @@ def _hook_types(cfg_filename: str, hook_types: list[str] | None) -> list[str]:
             return cfg['default_install_hook_types']
 
 
-def _hook_paths(
-        hook_type: str,
-        git_dir: str | None = None,
-) -> tuple[str, str]:
-    git_dir = git_dir if git_dir is not None else git.get_git_common_dir()
-    pth = os.path.join(git_dir, 'hooks', hook_type)
-    return pth, f'{pth}.legacy'
+def _hook_paths(hook_type: str, git_dir: (str | None)=None) ->tuple[str, str]:
+    """TODO: Implement this function"""
+    if git_dir is None:
+        git_hooks_dir = os.path.join('.git', 'hooks')
+    else:
+        git_hooks_dir = os.path.join(git_dir, 'hooks')
+    
+    hook_path = os.path.join(git_hooks_dir, hook_type)
+    legacy_path = f'{hook_path}.legacy'
+    return hook_path, legacy_path
 
 
 def is_our_script(filename: str) -> bool:
