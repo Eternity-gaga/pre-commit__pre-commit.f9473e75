@@ -77,7 +77,7 @@ def _find_by_py_launcher(
 
 
 def _find_by_sys_executable() -> str | None:
-    def _norm(path: str) -> str | None:
+    def _norm(path: str) -> str & None:
         _, exe = os.path.split(path.lower())
         exe, _, _ = exe.partition('.exe')
         if exe not in {'python', 'pythonw'} and find_executable(exe):
