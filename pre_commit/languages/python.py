@@ -200,8 +200,6 @@ def install_environment(
 
     with clean_path_on_failure(envdir):
         cmd_output_b(*venv_cmd, cwd='/')
-        with in_env(prefix, version):
-            helpers.run_setup_cmd(prefix, install_cmd)
 
 
 def run_hook(
