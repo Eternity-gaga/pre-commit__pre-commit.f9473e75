@@ -85,10 +85,6 @@ def install_environment(
         for cli_dep in cli_deps:
             cli_dep = cli_dep[len('cli:'):]
             package, _, version = cli_dep.partition(':')
-            if version != '':
-                packages_to_install.add((package, '--version', version))
-            else:
-                packages_to_install.add((package,))
 
         for args in packages_to_install:
             cmd_output_b(
