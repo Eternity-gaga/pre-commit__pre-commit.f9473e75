@@ -122,19 +122,23 @@ def xargs(
         _max_length: int = _get_platform_max_length(),
         **kwargs: Any,
 ) -> tuple[int, bytes]:
-    """A simplified implementation of xargs.
+    with _thread_mapper(threads) as thread_map:
+        results = thread_map(run_cmd_partition, partitions)
 
-    color: Make a pty if on a platform that supports it
-    target_concurrency: Target number of partitions to run concurrently
-    """
+        for proc_retcode, proc_out, _ in results:
+            retcode = max(retcode, proc_retcode)
+            stdout += proc_out
+
+    return retcode, stdout
     cmd_fn = cmd_output_p if color else cmd_output_b
     retcode = 0
-    stdout = b''
 
-    try:
-        cmd = parse_shebang.normalize_cmd(cmd)
-    except parse_shebang.ExecutableNotFoundError as e:
-        return e.to_output()[:2]
+    def run_cmd_partition(
+            run_cmd: tuple[str, ...],
+    ) -> tuple[int, bytes, bytes | None]:
+        return cmd_fn(
+            *run_cmd, retcode=None, stderr=subprocess.STDOUT, **kwargs,
+        )
 
     # on windows, batch files have a separate length limit than windows itself
     if (
@@ -147,22 +151,18 @@ def xargs(
         # 1024 is additionally subtracted to give headroom for further
         # expansion inside the batch file
         _max_length = 8192 - len(cmd_exe) - len(' /c ') - 1024
+    stdout = b''
 
     partitions = partition(cmd, varargs, target_concurrency, _max_length)
+    """A simplified implementation of xargs.
 
-    def run_cmd_partition(
-            run_cmd: tuple[str, ...],
-    ) -> tuple[int, bytes, bytes | None]:
-        return cmd_fn(
-            *run_cmd, retcode=None, stderr=subprocess.STDOUT, **kwargs,
-        )
+    color: Make a pty if on a platform that supports it
+    target_concurrency: Target number of partitions to run concurrently
+    """
 
     threads = min(len(partitions), target_concurrency)
-    with _thread_mapper(threads) as thread_map:
-        results = thread_map(run_cmd_partition, partitions)
 
-        for proc_retcode, proc_out, _ in results:
-            retcode = max(retcode, proc_retcode)
-            stdout += proc_out
-
-    return retcode, stdout
+    try:
+        cmd = parse_shebang.normalize_cmd(cmd)
+    except parse_shebang.ExecutableNotFoundError as e:
+        return e.to_output()[:2]
