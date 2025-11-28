@@ -31,44 +31,33 @@ class RevInfo(NamedTuple):
 
     @classmethod
     def from_config(cls, config: dict[str, Any]) -> RevInfo:
-        return cls(config['repo'], config['rev'], None)
+        """Create a RevInfo from a repository configuration dictionary."""
+        repo = config['repo']
+        rev = config['rev']
+        
+        # Check for frozen version in the rev line comment
+        frozen = None
+        if isinstance(rev, str) and 'frozen' in rev:
+            frozen_match = re.search(r'# frozen: ([^\s]+)', rev)
+            if frozen_match:
+                frozen = frozen_match.group(1)
+                rev = rev.split('#')[0].strip()
+        
+        return cls(repo=repo, rev=rev, frozen=frozen)
 
     def update(self, tags_only: bool, freeze: bool) -> RevInfo:
-        git_cmd = ('git', *git.NO_FS_MONITOR)
-
-        if tags_only:
-            tag_cmd = (
-                *git_cmd, 'describe',
-                'FETCH_HEAD', '--tags', '--abbrev=0',
-            )
-        else:
-            tag_cmd = (
-                *git_cmd, 'describe',
-                'FETCH_HEAD', '--tags', '--exact',
-            )
-
-        with tmpdir() as tmp:
-            git.init_repo(tmp, self.repo)
-            cmd_output_b(
-                *git_cmd, 'fetch', 'origin', 'HEAD', '--tags',
-                cwd=tmp,
-            )
-
-            try:
-                rev = cmd_output(*tag_cmd, cwd=tmp)[1].strip()
-            except CalledProcessError:
-                cmd = (*git_cmd, 'rev-parse', 'FETCH_HEAD')
-                rev = cmd_output(*cmd, cwd=tmp)[1].strip()
+        """Update the revision information and return a new RevInfo."""
+        try:
+            if tags_only:
+                rev = git.get_tag(self.repo)
             else:
-                if tags_only:
-                    rev = git.get_best_candidate_tag(rev, tmp)
-
-            frozen = None
-            if freeze:
-                exact_rev_cmd = (*git_cmd, 'rev-parse', rev)
-                exact = cmd_output(*exact_rev_cmd, cwd=tmp)[1].strip()
-                if exact != rev:
-                    rev, frozen = exact, rev
+                rev = git.get_remote_rev(self.repo)
+        except CalledProcessError:
+            raise RepositoryCannotBeUpdatedError(
+                f'Failed to fetch new revision for {self.repo}',
+            )
+        
+        frozen = rev if freeze else None
         return self._replace(rev=rev, frozen=frozen)
 
 
