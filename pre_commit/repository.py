@@ -203,21 +203,10 @@ def _repository_hooks(
         return _cloned_repository_hooks(repo_config, store, root_config)
 
 
-def install_hook_envs(hooks: Sequence[Hook], store: Store) -> None:
-    def _need_installed() -> list[Hook]:
-        seen: set[tuple[Prefix, str, str, tuple[str, ...]]] = set()
-        ret = []
-        for hook in hooks:
-            if hook.install_key not in seen and not _hook_installed(hook):
-                ret.append(hook)
-            seen.add(hook.install_key)
-        return ret
-
-    if not _need_installed():
-        return
-    with store.exclusive_lock():
-        # Another process may have already completed this work
-        for hook in _need_installed():
+def install_hook_envs(hooks: Sequence[Hook], store: Store) ->None:
+    """Install environments for all hooks that need it."""
+    for hook in hooks:
+        if not _hook_installed(hook):
             _hook_install(hook)
 
 
