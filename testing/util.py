@@ -104,13 +104,15 @@ def run_opts(
 
 
 @contextlib.contextmanager
+@contextlib.contextmanager
 def cwd(path):
-    original_cwd = os.getcwd()
+    """TODO: Implement this function"""
+    prev_cwd = os.getcwd()
     os.chdir(path)
     try:
         yield
     finally:
-        os.chdir(original_cwd)
+        os.chdir(prev_cwd)
 
 
 def git_commit(*args, fn=cmd_output, msg='commit!', all_files=True, **kwargs):
