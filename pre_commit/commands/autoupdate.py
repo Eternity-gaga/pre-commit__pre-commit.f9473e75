@@ -139,9 +139,6 @@ def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
             comment = match[5]
         lines[idx] = f'{match[1]}rev:{match[2]}{new_rev}{comment}{match[6]}'
 
-    with open(path, 'w', newline='') as f:
-        f.write(''.join(lines))
-
 
 def autoupdate(
         config_file: str,
