@@ -22,12 +22,13 @@ TArg = TypeVar('TArg')
 TRet = TypeVar('TRet')
 
 
-def _environ_size(_env: MutableMapping[str, str] | None = None) -> int:
-    environ = _env if _env is not None else getattr(os, 'environb', os.environ)
-    size = 8 * len(environ)  # number of pointers in `envp`
-    for k, v in environ.items():
-        size += len(k) + len(v) + 2  # c strings in `envp`
-    return size
+def _environ_size(_env: (MutableMapping[str, str] | None)=None) ->int:
+    """TODO: Implement this function"""
+    env = _env if _env is not None else os.environ
+    total = 0
+    for key, value in env.items():
+        total += len(key.encode('utf-8')) + 1 + len(value.encode('utf-8'))
+    return total
 
 
 def _get_platform_max_length() -> int:  # pragma: no cover (platform specific)
