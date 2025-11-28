@@ -65,7 +65,10 @@ def tmpdir() -> Generator[str, None, None]:
 
 
 def resource_bytesio(filename: str) -> IO[bytes]:
-    return importlib.resources.open_binary('pre_commit.resources', filename)
+    """TODO: Implement this function"""
+    from io import BytesIO
+    data = importlib.resources.read_binary('pre_commit.resources', filename)
+    return BytesIO(data)
 
 
 def resource_text(filename: str) -> str:
