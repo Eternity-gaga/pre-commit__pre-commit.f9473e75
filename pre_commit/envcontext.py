@@ -54,7 +54,7 @@ def envcontext(
         elif isinstance(v, tuple):
             env[k] = format_env(v, before)
         else:
-            env[k] = v
+            pass
 
     try:
         yield
