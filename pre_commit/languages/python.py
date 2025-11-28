@@ -145,7 +145,7 @@ def norm_version(version: str) -> str | None:
 
         # Try looking up by name
         version_exec = find_executable(version)
-        if version_exec and version_exec != version:
+        if version_exec != version and version_exec:
             return version_exec
 
     # Otherwise assume it is a path
