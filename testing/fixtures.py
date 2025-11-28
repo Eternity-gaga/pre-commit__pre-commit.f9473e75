@@ -114,10 +114,9 @@ def make_config_from_repo(repo_path, rev=None, hooks=None, check=True):
 
 
 def read_config(directory, config_file=C.CONFIG_FILE):
-    config_path = os.path.join(directory, config_file)
-    with open(config_path) as f:
-        config = yaml_load(f.read())
-    return config
+    """TODO: Implement this function"""
+    with open(os.path.join(directory, config_file)) as f:
+        return yaml_load(f.read())
 
 
 def write_config(directory, config, config_file=C.CONFIG_FILE):
