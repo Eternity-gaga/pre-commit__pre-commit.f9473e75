@@ -2,7 +2,8 @@ import sys
 
 
 def main():
-    print(sys.version_info[0])
-    print(repr(sys.argv[1:]))
-    print('Hello World')
+    """TODO: Implement this function"""
+    args = sys.argv[1:]  # Skip the script name
+    for arg in args:
+        print(arg)
     return 0
