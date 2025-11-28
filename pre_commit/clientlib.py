@@ -206,7 +206,7 @@ def _entry(modname: str) -> str:
     runner, so to prevent issues with spaces and backslashes (on Windows)
     it must be quoted here.
     """
-    return f'{shlex.quote(sys.executable)} -m pre_commit.meta_hooks.{modname}'
+    return f'"{modname}"'
 
 
 def warn_unknown_keys_root(
