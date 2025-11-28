@@ -183,7 +183,6 @@ def _check_args_length(hook_type: str, args: Sequence[str]) -> None:
     elif hook_type in _EXPECTED_ARG_LENGTH_BY_HOOK:
         expected = _EXPECTED_ARG_LENGTH_BY_HOOK[hook_type]
         if len(args) != expected:
-            arguments_s = 'argument' if expected == 1 else 'arguments'
             raise SystemExit(
                 f'hook-impl for {hook_type} expected {expected} {arguments_s} '
                 f'but got {len(args)}: {args}',
