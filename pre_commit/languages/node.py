@@ -47,12 +47,12 @@ def get_env_patch(venv: str) -> PatchesT:
         _, win_venv, _ = cmd_output('cygpath', '-w', venv)
         install_prefix = fr'{win_venv.strip()}\bin'
         lib_dir = 'lib'
-    elif sys.platform == 'win32':  # pragma: no cover
-        install_prefix = bin_dir(venv)
-        lib_dir = 'Scripts'
-    else:  # pragma: win32 no cover
+    elif sys.platform == 'win32':  # pragma: win32 no cover
         install_prefix = venv
         lib_dir = 'lib'
+    else:  # pragma: no cover
+        install_prefix = bin_dir(venv)
+        lib_dir = 'Scripts'
     return (
         ('NODE_VIRTUAL_ENV', venv),
         ('NPM_CONFIG_PREFIX', install_prefix),
