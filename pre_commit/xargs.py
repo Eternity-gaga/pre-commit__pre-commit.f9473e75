@@ -113,56 +113,33 @@ def _thread_mapper(maxsize: int) -> Generator[
             yield ex.map
 
 
-def xargs(
-        cmd: tuple[str, ...],
-        varargs: Sequence[str],
-        *,
-        color: bool = False,
-        target_concurrency: int = 1,
-        _max_length: int = _get_platform_max_length(),
-        **kwargs: Any,
-) -> tuple[int, bytes]:
+def xargs(cmd: tuple[str, ...], varargs: Sequence[str], *, color: bool=
+    False, target_concurrency: int=1, _max_length: int=
+    _get_platform_max_length(), **kwargs: Any) ->tuple[int, bytes]:
     """A simplified implementation of xargs.
 
     color: Make a pty if on a platform that supports it
     target_concurrency: Target number of partitions to run concurrently
     """
-    cmd_fn = cmd_output_p if color else cmd_output_b
-    retcode = 0
-    stdout = b''
-
-    try:
-        cmd = parse_shebang.normalize_cmd(cmd)
-    except parse_shebang.ExecutableNotFoundError as e:
-        return e.to_output()[:2]
-
-    # on windows, batch files have a separate length limit than windows itself
-    if (
-            sys.platform == 'win32' and
-            cmd[0].lower().endswith(('.bat', '.cmd'))
-    ):  # pragma: win32 cover
-        # this is implementation details but the command gets translated into
-        # full/path/to/cmd.exe /c *cmd
-        cmd_exe = parse_shebang.find_executable('cmd.exe')
-        # 1024 is additionally subtracted to give headroom for further
-        # expansion inside the batch file
-        _max_length = 8192 - len(cmd_exe) - len(' /c ') - 1024
+    if not varargs:
+        cmd_fn = cmd_output_p if color else cmd_output_b
+        ret, out, _ = cmd_fn(*cmd, **kwargs)
+        return ret, out
 
     partitions = partition(cmd, varargs, target_concurrency, _max_length)
 
-    def run_cmd_partition(
-            run_cmd: tuple[str, ...],
-    ) -> tuple[int, bytes, bytes | None]:
-        return cmd_fn(
-            *run_cmd, retcode=None, stderr=subprocess.STDOUT, **kwargs,
-        )
+    output_parts = []
+    max_ret = 0
 
-    threads = min(len(partitions), target_concurrency)
-    with _thread_mapper(threads) as thread_map:
-        results = thread_map(run_cmd_partition, partitions)
+    cmd_fn = cmd_output_p if color else cmd_output_b
 
-        for proc_retcode, proc_out, _ in results:
-            retcode = max(retcode, proc_retcode)
-            stdout += proc_out
+    def run_partition(partition_cmd: tuple[str, ...]) -> tuple[int, bytes]:
+        ret, out, _ = cmd_fn(*partition_cmd, **kwargs)
+        return ret, out
 
-    return retcode, stdout
+    with _thread_mapper(target_concurrency) as mapper:
+        for ret, out in mapper(run_partition, partitions):
+            output_parts.append(out)
+            max_ret = max(max_ret, ret)
+
+    return max_ret, b''.join(output_parts)
