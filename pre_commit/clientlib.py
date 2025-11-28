@@ -117,21 +117,18 @@ META = 'meta'
 # should inherit from cfgv.Conditional if sha support is dropped
 class WarnMutableRev(cfgv.ConditionalOptional):
     def check(self, dct: dict[str, Any]) -> None:
+        """Check for mutable revisions and warn if found."""
         super().check(dct)
-
-        if self.key in dct:
-            rev = dct[self.key]
-
-            if '.' not in rev and not re.match(r'^[a-fA-F0-9]+$', rev):
-                logger.warning(
-                    f'The {self.key!r} field of repo {dct["repo"]!r} '
-                    f'appears to be a mutable reference '
-                    f'(moving tag / branch).  Mutable references are never '
-                    f'updated after first install and are not supported.  '
-                    f'See https://pre-commit.com/#using-the-latest-version-for-a-repository '  # noqa: E501
-                    f'for more details.  '
-                    f'Hint: `pre-commit autoupdate` often fixes this.',
-                )
+    
+        rev = dct.get(self.key)
+        if rev and not re.match(r'^[0-9a-f]{40}$', rev):
+            logger.warning(
+                f'The rev {rev!r} for hook {dct.get("id")!r} appears to be a '
+                f'mutable reference (moving tag / branch).  Mutable references '
+                f'are never updated after first install and are not supported.  '
+                f'See https://pre-commit.com/#using-the-latest-version-for-a-repository '
+                f'for more details.',
+            )
 
 
 class OptionalSensibleRegexAtHook(cfgv.OptionalNoDefault):
