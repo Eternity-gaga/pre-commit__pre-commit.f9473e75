@@ -86,13 +86,39 @@ FNS = {
 }
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
-    exe = (sys.executable, '-m', __name__) + tuple(hook.args) + (hook.entry,)
-    return xargs(exe, file_args, color=color)
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) ->tuple[int,
+    bytes]:
+    """TODO: Implement this function"""
+    args = hook.args
+    ignore_case = '-i' in args or '--ignore-case' in args
+    multiline = '--multiline' in args
+    negate = '--negate' in args
+    
+    # Find the pattern argument (the one that isn't a flag)
+    pattern_arg = None
+    for arg in args:
+        if arg not in ('-i', '--ignore-case', '--multiline', '--negate'):
+            pattern_arg = arg
+            break
+    
+    if pattern_arg is None:
+        return 1, b'No pattern specified'
+    
+    flags = re.IGNORECASE if ignore_case else 0
+    if multiline:
+        flags |= re.MULTILINE | re.DOTALL
+    
+    try:
+        pattern = re.compile(pattern_arg.encode(), flags)
+    except re.error:
+        return 1, b'Invalid pattern'
+    
+    retv = 0
+    process_fn = FNS[Choice(multiline=multiline, negate=negate)]
+    for filename in file_args:
+        retv |= process_fn(pattern, filename)
+    
+    return retv, b''
 
 
 def main(argv: Sequence[str] | None = None) -> int:
