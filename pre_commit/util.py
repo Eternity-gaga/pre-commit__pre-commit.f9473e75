@@ -114,8 +114,11 @@ class CalledProcessError(RuntimeError):
 
 
 def _setdefault_kwargs(kwargs: dict[str, Any]) -> None:
-    for arg in ('stdin', 'stdout', 'stderr'):
-        kwargs.setdefault(arg, subprocess.PIPE)
+    """TODO: Implement this function"""
+    kwargs.setdefault('stdin', subprocess.PIPE)
+    kwargs.setdefault('stdout', subprocess.PIPE)
+    kwargs.setdefault('stderr', subprocess.PIPE)
+    kwargs.setdefault('close_fds', True)
 
 
 def _oserror_to_output(e: OSError) -> tuple[int, bytes, None]:
