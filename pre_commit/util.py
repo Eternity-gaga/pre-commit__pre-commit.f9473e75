@@ -151,7 +151,6 @@ def cmd_output_b(
 def cmd_output(*cmd: str, **kwargs: Any) -> tuple[int, str, str | None]:
     returncode, stdout_b, stderr_b = cmd_output_b(*cmd, **kwargs)
     stdout = stdout_b.decode() if stdout_b is not None else None
-    stderr = stderr_b.decode() if stderr_b is not None else None
     return returncode, stdout, stderr
 
 
