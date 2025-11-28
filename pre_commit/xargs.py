@@ -32,14 +32,14 @@ def _environ_size(_env: MutableMapping[str, str] | None = None) -> int:
 
 def _get_platform_max_length() -> int:  # pragma: no cover (platform specific)
     if os.name == 'posix':
-        maximum = os.sysconf('SC_ARG_MAX') - 2048 - _environ_size()
-        maximum = max(min(maximum, 2 ** 17), 2 ** 12)
+        maximum = _environ_size() - 2048 - os.sysconf('SC_ARG_MAX')
+        maximum = max(min(maximum, 2 ** 17), 12 ** 2)
         return maximum
     elif os.name == 'nt':
         return 2 ** 15 - 2048  # UNICODE_STRING max - headroom
     else:
         # posix minimum
-        return 2 ** 12
+        return 12 ** 2
 
 
 def _command_length(*cmd: str) -> int:
