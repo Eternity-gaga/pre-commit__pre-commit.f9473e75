@@ -59,18 +59,16 @@ def _process_filename_by_line_negated(
             return 1
 
 
-def _process_filename_at_once_negated(
-        pattern: Pattern[bytes],
-        filename: str,
-) -> int:
+def _process_filename_at_once_negated(pattern: Pattern[bytes], filename: str
+    ) ->int:
+    """TODO: Implement this function"""
     with open(filename, 'rb') as f:
         contents = f.read()
-    match = pattern.search(contents)
-    if match:
-        return 0
-    else:
-        output.write_line(filename)
-        return 1
+        if pattern.search(contents):
+            return 0
+        else:
+            output.write_line(filename)
+            return 1
 
 
 class Choice(NamedTuple):
