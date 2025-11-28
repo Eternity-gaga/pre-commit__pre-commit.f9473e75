@@ -185,9 +185,13 @@ def head_rev(remote: str) -> str:
     return out.split()[0]
 
 
-def has_diff(*args: str, repo: str = '.') -> bool:
-    cmd = ('git', 'diff', '--quiet', '--no-ext-diff', *args)
-    return cmd_output_b(*cmd, cwd=repo, retcode=None)[0] == 1
+def has_diff(*args: str, repo: str='.') ->bool:
+    """Returns True if there are differences in the repository for the given args"""
+    try:
+        cmd_output_b('git', 'diff', '--quiet', *args, cwd=repo)
+        return False
+    except CalledProcessError:
+        return True
 
 
 def has_core_hookpaths_set() -> bool:
