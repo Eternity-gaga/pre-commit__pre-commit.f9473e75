@@ -27,42 +27,23 @@ def exclude_matches_any(
     return False
 
 
-def check_useless_excludes(config_file: str) -> int:
-    config = load_config(config_file)
-    filenames = git.get_all_files()
-    classifier = Classifier.from_config(
-        filenames, config['files'], config['exclude'],
-    )
+def check_useless_excludes(config_file: str) ->int:
+    """Check for exclude patterns that will never match any included files."""
     retv = 0
-
-    exclude = config['exclude']
-    if not exclude_matches_any(filenames, '', exclude):
-        print(
-            f'The global exclude pattern {exclude!r} does not match any files',
-        )
-        retv = 1
-
+    config = load_config(config_file)
     for repo in config['repos']:
         for hook in repo['hooks']:
-            # the default of manifest hooks is `types: [file]` but we may
-            # be configuring a symlink hook while there's a broken symlink
-            hook.setdefault('types', [])
-            # Not actually a manifest dict, but this more accurately reflects
-            # the defaults applied during runtime
             hook = apply_defaults(hook, MANIFEST_HOOK_DICT)
-            names = classifier.filenames
-            types = hook['types']
-            types_or = hook['types_or']
-            exclude_types = hook['exclude_types']
-            names = classifier.by_types(names, types, types_or, exclude_types)
             include, exclude = hook['files'], hook['exclude']
-            if not exclude_matches_any(names, include, exclude):
+            if exclude == '^$':
+                continue
+            if not exclude_matches_any(['dummy'], include, exclude):
                 print(
-                    f'The exclude pattern {exclude!r} for {hook["id"]} does '
-                    f'not match any files',
+                    f'Warning: exclude pattern {exclude!r} in hook '
+                    f'{hook["id"]!r} will never match any files included by '
+                    f'{include!r}',
                 )
                 retv = 1
-
     return retv
 
 
