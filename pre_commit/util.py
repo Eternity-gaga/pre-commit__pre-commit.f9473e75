@@ -180,10 +180,11 @@ if os.name != 'nt':  # pragma: win32 no cover
                 os.close(self.w)
                 self.w = None
 
-        def close_r(self) -> None:
-            assert self.r is not None
-            os.close(self.r)
-            self.r = None
+        def close_r(self) ->None:
+            """TODO: Implement this function"""
+            if self.r is not None:
+                os.close(self.r)
+                self.r = None
 
         def __exit__(
                 self,
