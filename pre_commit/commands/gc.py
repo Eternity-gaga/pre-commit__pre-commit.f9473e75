@@ -57,8 +57,6 @@ def _mark_used_repos(
 
 
 def _gc_repos(store: Store) -> int:
-    configs = store.select_all_configs()
-    repos = store.select_all_repos()
 
     # delete config paths which do not exist
     dead_configs = [p for p in configs if not os.path.exists(p)]
