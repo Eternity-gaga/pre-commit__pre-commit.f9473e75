@@ -106,8 +106,6 @@ def _original_lines(
         retry: bool = False,
 ) -> tuple[list[str], list[int]]:
     """detect `rev:` lines or reformat the file"""
-    with open(path, newline='') as f:
-        original = f.read()
 
     lines = original.splitlines(True)
     idxs = [i for i, line in enumerate(lines) if REV_LINE_RE.match(line)]
