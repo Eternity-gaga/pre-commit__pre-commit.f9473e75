@@ -32,8 +32,6 @@ def get_resource_path(path):
 def cmd_output_mocked_pre_commit_home(
         *args, tempdir_factory, pre_commit_home=None, env=None, **kwargs,
 ):
-    if pre_commit_home is None:
-        pre_commit_home = tempdir_factory.get()
     env = env if env is not None else os.environ
     kwargs.setdefault('stderr', subprocess.STDOUT)
     # Don't want to write to the home directory
