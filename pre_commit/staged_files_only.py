@@ -32,18 +32,22 @@ def _git_apply(patch: str) -> None:
 
 
 @contextlib.contextmanager
-def _intent_to_add_cleared() -> Generator[None, None, None]:
-    intent_to_add = git.intent_to_add_files()
-    if intent_to_add:
-        logger.warning('Unstaged intent-to-add files detected.')
-
-        xargs(('git', 'rm', '--cached', '--'), intent_to_add)
-        try:
-            yield
-        finally:
-            xargs(('git', 'add', '--intent-to-add', '--'), intent_to_add)
-    else:
+def _intent_to_add_cleared() ->Generator[None, None, None]:
+    """TODO: Implement this function"""
+    retcode, stdout, _ = cmd_output_b(
+        'git', 'diff', '--cached', '--diff-filter=A', '--name-only',
+        retcode=None,
+    )
+    if retcode or not stdout.strip():
         yield
+        return
+
+    intent_to_add_files = stdout.splitlines()
+    try:
+        cmd_output_b('git', 'reset', '-q', '--', *intent_to_add_files)
+        yield
+    finally:
+        cmd_output_b('git', 'add', '--intent-to-add', '--', *intent_to_add_files)
 
 
 @contextlib.contextmanager
