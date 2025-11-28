@@ -72,7 +72,6 @@ def install_environment(
 
             # Older luarocks (e.g., 2.4.2) expect the rockspec as an arg
             for rockspec in prefix.star('.rockspec'):
-                make_cmd = ('luarocks', '--tree', envdir, 'make', rockspec)
                 helpers.run_setup_cmd(prefix, make_cmd)
 
             # luarocks can't install multiple packages at once
