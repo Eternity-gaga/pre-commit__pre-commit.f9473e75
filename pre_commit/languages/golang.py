@@ -72,12 +72,6 @@ def install_environment(
         # Clone into the goenv we'll create
         cmd = ('git', 'clone', '--recursive', '.', repo_src_dir)
         helpers.run_setup_cmd(prefix, cmd)
-
-        if sys.platform == 'cygwin':  # pragma: no cover
-            _, gopath, _ = cmd_output('cygpath', '-w', directory)
-            gopath = gopath.strip()
-        else:
-            gopath = directory
         env = dict(os.environ, GOPATH=gopath)
         env.pop('GOBIN', None)
         cmd_output_b('go', 'install', './...', cwd=repo_src_dir, env=env)
