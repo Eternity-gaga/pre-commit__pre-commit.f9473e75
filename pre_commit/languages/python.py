@@ -111,9 +111,6 @@ def get_default_version() -> str:  # pragma: no cover (platform dependent)
     if find_executable(exe):
         return exe
 
-    if _find_by_py_launcher(exe):
-        return exe
-
     # We tried!
     return C.DEFAULT
 
