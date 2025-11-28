@@ -61,55 +61,36 @@ def is_our_script(filename: str) -> bool:
     return any(h in contents for h in (CURRENT_HASH,) + PRIOR_HASHES)
 
 
-def _install_hook_script(
-        config_file: str,
-        hook_type: str,
-        overwrite: bool = False,
-        skip_on_missing_config: bool = False,
-        git_dir: str | None = None,
-) -> None:
-    hook_path, legacy_path = _hook_paths(hook_type, git_dir=git_dir)
+def _install_hook_script(config_file: str, hook_type: str, overwrite: bool=
+    False, skip_on_missing_config: bool=False, git_dir: (str | None)=None
+    ) ->None:
+    """TODO: Implement this function"""
+    hook_path, legacy_path = _hook_paths(hook_type, git_dir)
+    if skip_on_missing_config and not os.path.exists(config_file):
+        return
+
+    if os.path.exists(hook_path):
+        if not overwrite and not is_our_script(hook_path):
+            output.write_line(
+                f'{hook_type} already exists at {hook_path} and is not ours\n'
+                f'To overwrite, pass --overwrite',
+            )
+            return
+        elif os.path.exists(legacy_path):
+            os.remove(legacy_path)
+        os.replace(hook_path, legacy_path)
 
     os.makedirs(os.path.dirname(hook_path), exist_ok=True)
-
-    # If we have an existing hook, move it to pre-commit.legacy
-    if os.path.lexists(hook_path) and not is_our_script(hook_path):
-        shutil.move(hook_path, legacy_path)
-
-    # If we specify overwrite, we simply delete the legacy file
-    if overwrite and os.path.exists(legacy_path):
-        os.remove(legacy_path)
-    elif os.path.exists(legacy_path):
-        output.write_line(
-            f'Running in migration mode with existing hooks at {legacy_path}\n'
-            f'Use -f to use only pre-commit.',
+    with open(hook_path, 'wb') as f:
+        f.write(resource_text('hook-tmpl').encode())
+        f.write(TEMPLATE_START.encode())
+        f.write(
+            f'"{sys.executable}" -m pre_commit run {hook_type} '
+            f'--config {shlex.quote(config_file)}\n'.encode(),
         )
-
-    args = ['hook-impl', f'--config={config_file}', f'--hook-type={hook_type}']
-    if skip_on_missing_config:
-        args.append('--skip-on-missing-config')
-
-    with open(hook_path, 'w') as hook_file:
-        contents = resource_text('hook-tmpl')
-        before, rest = contents.split(TEMPLATE_START)
-        _, after = rest.split(TEMPLATE_END)
-
-        # on windows always use `/bin/sh` since `bash` might not be on PATH
-        # though we use bash-specific features `sh` on windows is actually
-        # bash in "POSIXLY_CORRECT" mode which still supports the features we
-        # use: subshells / arrays
-        if sys.platform == 'win32':  # pragma: win32 cover
-            hook_file.write('#!/bin/sh\n')
-
-        hook_file.write(before + TEMPLATE_START)
-        hook_file.write(f'INSTALL_PYTHON={shlex.quote(sys.executable)}\n')
-        # TODO: python3.8+: shlex.join
-        args_s = ' '.join(shlex.quote(part) for part in args)
-        hook_file.write(f'ARGS=({args_s})\n')
-        hook_file.write(TEMPLATE_END + after)
+        f.write(TEMPLATE_END.encode())
     make_executable(hook_path)
-
-    output.write_line(f'pre-commit installed at {hook_path}')
+    output.write_line(f'{hook_type} installed at {hook_path}')
 
 
 def install(
