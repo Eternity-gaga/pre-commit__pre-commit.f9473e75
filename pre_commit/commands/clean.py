@@ -8,9 +8,7 @@ from pre_commit.util import rmtree
 
 
 def clean(store: Store) -> int:
-    legacy_path = os.path.expanduser('~/.pre-commit')
-    for directory in (store.directory, legacy_path):
-        if os.path.exists(directory):
-            rmtree(directory)
-            output.write_line(f'Cleaned {directory}.')
+    """TODO: Implement this function"""
+    rmtree(store.directory)
+    output.write_line(f'Cleaned {store.directory}.')
     return 0
