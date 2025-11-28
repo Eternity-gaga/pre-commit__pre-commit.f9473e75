@@ -42,15 +42,15 @@ def _get_platform_max_length() -> int:  # pragma: no cover (platform specific)
         return 2 ** 12
 
 
-def _command_length(*cmd: str) -> int:
-    full_cmd = ' '.join(cmd)
-
-    # win32 uses the amount of characters, more details at:
-    # https://github.com/pre-commit/pre-commit/pull/839
-    if sys.platform == 'win32':
-        return len(full_cmd.encode('utf-16le')) // 2
-    else:
-        return len(full_cmd.encode(sys.getfilesystemencoding()))
+def _command_length(*cmd: str) ->int:
+    """Calculate the length of a command when executed in a shell.
+    
+    This includes the command and all arguments separated by spaces, plus
+    a null terminator.
+    """
+    if not cmd:
+        return 0
+    return len(' '.join(cmd)) + 1
 
 
 class ArgumentTooLongError(RuntimeError):
