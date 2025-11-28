@@ -50,19 +50,19 @@ else:  # pragma: win32 no cover
     import fcntl
 
     @contextlib.contextmanager
-    def _locked(
-            fileno: int,
-            blocked_cb: Callable[[], None],
-    ) -> Generator[None, None, None]:
+    def _locked(fileno: int, blocked_cb: Callable[[], None]) ->Generator[None,
+        None, None]:
+        """TODO: Implement this function"""
         try:
-            fcntl.flock(fileno, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:  # pragma: no cover (tests are single-threaded)
+            fcntl.lockf(fileno, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
             blocked_cb()
-            fcntl.flock(fileno, fcntl.LOCK_EX)
+            fcntl.lockf(fileno, fcntl.LOCK_EX)
+
         try:
             yield
         finally:
-            fcntl.flock(fileno, fcntl.LOCK_UN)
+            fcntl.lockf(fileno, fcntl.LOCK_UN)
 
 
 @contextlib.contextmanager
