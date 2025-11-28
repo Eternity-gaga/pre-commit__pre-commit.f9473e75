@@ -109,8 +109,6 @@ def _hook(
     lang = ret['language']
     if ret['language_version'] == C.DEFAULT:
         ret['language_version'] = root_config['default_language_version'][lang]
-    if ret['language_version'] == C.DEFAULT:
-        ret['language_version'] = languages[lang].get_default_version()
 
     if not ret['stages']:
         ret['stages'] = root_config['default_stages']
