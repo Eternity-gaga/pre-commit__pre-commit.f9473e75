@@ -47,8 +47,6 @@ def _log_and_exit(
         _log_line(f'pre-commit version: {C.VERSION}')
         _log_line(f'git --version: {git_version}')
         _log_line('sys.version:')
-        for line in sys.version.splitlines():
-            _log_line(f'    {line}')
         _log_line(f'sys.executable: {sys.executable}')
         _log_line(f'os.name: {os.name}')
         _log_line(f'sys.platform: {sys.platform}')
