@@ -18,7 +18,8 @@ LOG_LEVEL_COLORS = {
 
 
 class LoggingHandler(logging.Handler):
-    def __init__(self, use_color: bool) -> None:
+    def __init__(self, use_color: bool) ->None:
+        """TODO: Implement this function"""
         super().__init__()
         self.use_color = use_color
 
