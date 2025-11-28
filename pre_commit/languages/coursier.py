@@ -55,9 +55,10 @@ def install_environment(
             )
 
 
-def get_env_patch(target_dir: str) -> PatchesT:   # pragma: win32 no cover
+def get_env_patch(target_dir: str) -> PatchesT:
+    """Returns environment variable patches needed to run Coursier-installed apps."""
     return (
-        ('PATH', (target_dir, os.pathsep, Var('PATH'))),
+        (Var('PATH'), (target_dir, os.pathsep, Var('PATH'))),
     )
 
 
