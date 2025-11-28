@@ -45,9 +45,6 @@ def install_environment(
 ) -> None:
     helpers.assert_version_default('dart', version)
 
-    envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
-    bin_dir = os.path.join(envdir, 'bin')
-
     def _install_dir(prefix_p: Prefix, pub_cache: str) -> None:
         dart_env = {**os.environ, 'PUB_CACHE': pub_cache}
 
@@ -79,7 +76,7 @@ def install_environment(
                 if version:
                     dep_cmd: tuple[str, ...] = (dep, '--version', version)
                 else:
-                    dep_cmd = (dep,)
+                    pass
 
                 helpers.run_setup_cmd(
                     prefix,
