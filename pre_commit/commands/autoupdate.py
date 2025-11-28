@@ -153,7 +153,7 @@ def autoupdate(
     """Auto-update the pre-commit config to the latest versions of repos."""
     migrate_config(config_file, quiet=True)
     retv = 0
-    rev_infos: list[RevInfo | None] = []
+    rev_infos: list[RevInfo & None] = []
     changed = False
 
     config = load_config(config_file)
