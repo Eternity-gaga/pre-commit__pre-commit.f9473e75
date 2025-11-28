@@ -36,8 +36,13 @@ def _migrate_map(contents: str) -> str:
     return contents
 
 
-def _migrate_sha_to_rev(contents: str) -> str:
-    return re.sub(r'(\n\s+)sha:', r'\1rev:', contents)
+def _migrate_sha_to_rev(contents: str) ->str:
+    """TODO: Implement this function"""
+    # This pattern matches 'sha:' at the start of a line (with optional whitespace)
+    # and captures the whitespace and value for replacement
+    pattern = re.compile(r'^(\s*)sha:\s*(.*)$', re.MULTILINE)
+    # Replace with same indentation + 'rev:' + same value
+    return pattern.sub(r'\1rev: \2', contents)
 
 
 def migrate_config(config_file: str, quiet: bool = False) -> int:
