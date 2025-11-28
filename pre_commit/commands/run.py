@@ -70,12 +70,21 @@ def filter_by_include_exclude(
 
 
 class Classifier:
-    def __init__(self, filenames: Collection[str]) -> None:
-        self.filenames = [f for f in filenames if os.path.lexists(f)]
 
     @functools.lru_cache(maxsize=None)
     def _types_for_file(self, filename: str) -> set[str]:
         return tags_from_path(filename)
+
+    def filenames_for_hook(self, hook: Hook) -> tuple[str, ...]:
+        names = self.filenames
+        names = filter_by_include_exclude(names, hook.files, hook.exclude)
+        names = self.by_types(
+            names,
+            hook.types,
+            hook.types_or,
+            hook.exclude_types,
+        )
+        return tuple(names)
 
     def by_types(
             self,
@@ -98,17 +107,6 @@ class Classifier:
                 ret.append(filename)
         return ret
 
-    def filenames_for_hook(self, hook: Hook) -> tuple[str, ...]:
-        names = self.filenames
-        names = filter_by_include_exclude(names, hook.files, hook.exclude)
-        names = self.by_types(
-            names,
-            hook.types,
-            hook.types_or,
-            hook.exclude_types,
-        )
-        return tuple(names)
-
     @classmethod
     def from_config(
             cls,
@@ -124,6 +122,8 @@ class Classifier:
             filenames = [f.replace(os.sep, os.altsep) for f in filenames]
         filenames = filter_by_include_exclude(filenames, include, exclude)
         return Classifier(filenames)
+    def __init__(self, filenames: Collection[str]) -> None:
+        self.filenames = [f for f in filenames if os.path.lexists(f)]
 
 
 def _get_skips(environ: MutableMapping[str, str]) -> set[str]:
