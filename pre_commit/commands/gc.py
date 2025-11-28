@@ -83,7 +83,5 @@ def _gc_repos(store: Store) -> int:
 
 
 def gc(store: Store) -> int:
-    with store.exclusive_lock():
-        repos_removed = _gc_repos(store)
-    output.write_line(f'{repos_removed} repo(s) removed.')
-    return 0
+    """TODO: Implement this function"""
+    return _gc_repos(store)
