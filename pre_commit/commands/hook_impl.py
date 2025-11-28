@@ -64,41 +64,28 @@ def _validate_config(
             raise SystemExit(1)
 
 
-def _ns(
-        hook_type: str,
-        color: bool,
-        *,
-        all_files: bool = False,
-        remote_branch: str | None = None,
-        local_branch: str | None = None,
-        from_ref: str | None = None,
-        to_ref: str | None = None,
-        remote_name: str | None = None,
-        remote_url: str | None = None,
-        commit_msg_filename: str | None = None,
-        checkout_type: str | None = None,
-        is_squash_merge: str | None = None,
-        rewrite_command: str | None = None,
-) -> argparse.Namespace:
-    return argparse.Namespace(
-        color=color,
-        hook_stage=hook_type.replace('pre-', ''),
-        remote_branch=remote_branch,
-        local_branch=local_branch,
-        from_ref=from_ref,
-        to_ref=to_ref,
-        remote_name=remote_name,
-        remote_url=remote_url,
-        commit_msg_filename=commit_msg_filename,
-        all_files=all_files,
-        checkout_type=checkout_type,
-        is_squash_merge=is_squash_merge,
-        rewrite_command=rewrite_command,
-        files=(),
-        hook=None,
-        verbose=False,
-        show_diff_on_failure=False,
-    )
+def _ns(hook_type: str, color: bool, *, all_files: bool=False,
+    remote_branch: (str | None)=None, local_branch: (str | None)=None,
+    from_ref: (str | None)=None, to_ref: (str | None)=None, remote_name: (
+    str | None)=None, remote_url: (str | None)=None, commit_msg_filename: (
+    str | None)=None, checkout_type: (str | None)=None, is_squash_merge: (
+    str | None)=None, rewrite_command: (str | None)=None) ->argparse.Namespace:
+    """Create and return an argparse.Namespace object with the provided parameters."""
+    ns = argparse.Namespace()
+    ns.hook_type = hook_type
+    ns.color = color
+    ns.all_files = all_files
+    ns.remote_branch = remote_branch
+    ns.local_branch = local_branch
+    ns.from_ref = from_ref
+    ns.to_ref = to_ref
+    ns.remote_name = remote_name
+    ns.remote_url = remote_url
+    ns.commit_msg_filename = commit_msg_filename
+    ns.checkout_type = checkout_type
+    ns.is_squash_merge = is_squash_merge
+    ns.rewrite_command = rewrite_command
+    return ns
 
 
 def _rev_exists(rev: str) -> bool:
