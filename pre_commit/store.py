@@ -233,10 +233,6 @@ class Store:
         # don't insert config files that do not exist
         if not os.path.exists(path):
             return
-        with self.connect() as db:
-            # TODO: eventually remove this and only create in _create
-            self._create_config_table(db)
-            db.execute('INSERT OR IGNORE INTO configs VALUES (?)', (path,))
 
     def select_all_configs(self) -> list[str]:
         with self.connect() as db:
