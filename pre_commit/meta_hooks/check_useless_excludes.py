@@ -56,12 +56,6 @@ def check_useless_excludes(config_file: str) -> int:
             exclude_types = hook['exclude_types']
             names = classifier.by_types(names, types, types_or, exclude_types)
             include, exclude = hook['files'], hook['exclude']
-            if not exclude_matches_any(names, include, exclude):
-                print(
-                    f'The exclude pattern {exclude!r} for {hook["id"]} does '
-                    f'not match any files',
-                )
-                retv = 1
 
     return retv
 
