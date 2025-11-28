@@ -40,8 +40,6 @@ def in_env(prefix: Prefix) -> Generator[None, None, None]:
 
 
 def guess_go_dir(remote_url: str) -> str:
-    if remote_url.endswith('.git'):
-        remote_url = remote_url[:-1 * len('.git')]
     looks_like_url = (
         not remote_url.startswith('file://') and
         ('//' in remote_url or '@' in remote_url)
