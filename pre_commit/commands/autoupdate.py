@@ -122,23 +122,28 @@ def _original_lines(
 
 
 def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
+    """Update the config file with new revision information."""
     lines, idxs = _original_lines(path, rev_infos)
-
-    for idx, rev_info in zip(idxs, rev_infos):
+    
+    for i, (idx, rev_info) in enumerate(zip(idxs, rev_infos)):
         if rev_info is None:
             continue
-        match = REV_LINE_RE.match(lines[idx])
+            
+        line = lines[idx]
+        match = REV_LINE_RE.match(line)
         assert match is not None
-        new_rev_s = yaml_dump({'rev': rev_info.rev}, default_style=match[3])
-        new_rev = new_rev_s.split(':', 1)[1].strip()
-        if rev_info.frozen is not None:
-            comment = f'  # frozen: {rev_info.frozen}'
-        elif match[5].strip().startswith('# frozen:'):
-            comment = ''
-        else:
-            comment = match[5]
-        lines[idx] = f'{match[1]}rev:{match[2]}{new_rev}{comment}{match[6]}'
-
+        
+        groups = match.groups()
+        new_rev = rev_info.frozen or rev_info.rev
+        if "'" in groups[2] or '"' in groups[2]:
+            new_rev = f'{groups[2]}{new_rev}{groups[2]}'
+            
+        new_line = (
+            f'{groups[0]}rev:{groups[1]}{new_rev}'
+            f'{groups[4]}{groups[5]}'
+        )
+        lines[idx] = new_line
+    
     with open(path, 'w', newline='') as f:
         f.write(''.join(lines))
 
