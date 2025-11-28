@@ -79,38 +79,40 @@ def make_executable(filename: str) -> None:
 
 
 class CalledProcessError(RuntimeError):
-    def __init__(
-            self,
-            returncode: int,
-            cmd: tuple[str, ...],
-            expected_returncode: int,
-            stdout: bytes,
-            stderr: bytes | None,
-    ) -> None:
-        super().__init__(returncode, cmd, expected_returncode, stdout, stderr)
+
+    def __init__(self, returncode: int, cmd: tuple[str, ...],
+        expected_returncode: int, stdout: bytes, stderr: (bytes | None)
+        ) ->None:
         self.returncode = returncode
         self.cmd = cmd
         self.expected_returncode = expected_returncode
         self.stdout = stdout
         self.stderr = stderr
+        super().__init__(self.__str__())
 
-    def __bytes__(self) -> bytes:
-        def _indent_or_none(part: bytes | None) -> bytes:
-            if part:
-                return b'\n    ' + part.replace(b'\n', b'\n    ')
-            else:
-                return b' (none)'
+    def __bytes__(self) ->bytes:
+        output = [
+            f'return code: {self.returncode}',
+            f'expected return code: {self.expected_returncode}',
+            f'command: {self.cmd}',
+        ]
+        if self.stdout:
+            output.append(f'stdout:\n{self.stdout.decode()}')
+        if self.stderr:
+            output.append(f'stderr:\n{self.stderr.decode()}')
+        return '\n'.join(output).encode()
 
-        return b''.join((
-            f'command: {self.cmd!r}\n'.encode(),
-            f'return code: {self.returncode}\n'.encode(),
-            f'expected return code: {self.expected_returncode}\n'.encode(),
-            b'stdout:', _indent_or_none(self.stdout), b'\n',
-            b'stderr:', _indent_or_none(self.stderr),
-        ))
-
-    def __str__(self) -> str:
-        return self.__bytes__().decode()
+    def __str__(self) ->str:
+        output = [
+            f'Command: {self.cmd}',
+            f'Return code: {self.returncode}',
+            f'Expected return code: {self.expected_returncode}',
+        ]
+        if self.stdout:
+            output.append(f'Output:\n{self.stdout.decode(errors="replace")}')
+        if self.stderr:
+            output.append(f'Errors:\n{self.stderr.decode(errors="replace")}')
+        return '\n'.join(output)
 
 
 def _setdefault_kwargs(kwargs: dict[str, Any]) -> None:
