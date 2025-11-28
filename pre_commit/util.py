@@ -176,9 +176,7 @@ if os.name != 'nt':  # pragma: win32 no cover
             return self
 
         def close_w(self) -> None:
-            if self.w is not None:
-                os.close(self.w)
-                self.w = None
+            pass
 
         def close_r(self) -> None:
             assert self.r is not None
