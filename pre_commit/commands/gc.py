@@ -43,18 +43,6 @@ def _mark_used_repos(
             unused_repos.discard(key)
             by_id = {hook['id']: hook for hook in manifest}
 
-        for hook in repo['hooks']:
-            if hook['id'] not in by_id:
-                continue
-
-            deps = hook.get(
-                'additional_dependencies',
-                by_id[hook['id']]['additional_dependencies'],
-            )
-            unused_repos.discard((
-                store.db_repo_name(repo['repo'], deps), repo['rev'],
-            ))
-
 
 def _gc_repos(store: Store) -> int:
     configs = store.select_all_configs()
