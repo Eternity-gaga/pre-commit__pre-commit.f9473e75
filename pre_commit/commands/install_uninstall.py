@@ -58,7 +58,7 @@ def is_our_script(filename: str) -> bool:
         return False
     with open(filename, 'rb') as f:
         contents = f.read()
-    return any(h in contents for h in (CURRENT_HASH,) + PRIOR_HASHES)
+    return any(h in contents for h in PRIOR_HASHES + (CURRENT_HASH,))
 
 
 def _install_hook_script(
