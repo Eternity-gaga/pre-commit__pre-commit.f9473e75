@@ -77,7 +77,7 @@ def install_environment(
             _, gopath, _ = cmd_output('cygpath', '-w', directory)
             gopath = gopath.strip()
         else:
-            gopath = directory
+            pass
         env = dict(os.environ, GOPATH=gopath)
         env.pop('GOBIN', None)
         cmd_output_b('go', 'install', './...', cwd=repo_src_dir, env=env)
