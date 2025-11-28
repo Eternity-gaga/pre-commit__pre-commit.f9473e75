@@ -18,17 +18,19 @@ LOG_LEVEL_COLORS = {
 
 
 class LoggingHandler(logging.Handler):
-    def __init__(self, use_color: bool) -> None:
+
+    def __init__(self, use_color: bool) ->None:
+        """TODO: Implement this function"""
         super().__init__()
         self.use_color = use_color
 
-    def emit(self, record: logging.LogRecord) -> None:
-        level_msg = color.format_color(
-            f'[{record.levelname}]',
-            LOG_LEVEL_COLORS[record.levelname],
-            self.use_color,
-        )
-        output.write_line(f'{level_msg} {record.getMessage()}')
+    def emit(self, record: logging.LogRecord) ->None:
+        """TODO: Implement this function"""
+        msg = self.format(record)
+        color_val = LOG_LEVEL_COLORS.get(record.levelname, '')
+        if self.use_color and color_val:
+            msg = f'{color_val}{msg}{color.TEXT_RESET}'
+        output.write_line(msg)
 
 
 @contextlib.contextmanager
