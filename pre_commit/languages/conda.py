@@ -54,10 +54,6 @@ def in_env(
 def _conda_exe() -> str:
     if os.environ.get('PRE_COMMIT_USE_MICROMAMBA'):
         return 'micromamba'
-    elif os.environ.get('PRE_COMMIT_USE_MAMBA'):
-        return 'mamba'
-    else:
-        return 'conda'
 
 
 def install_environment(
