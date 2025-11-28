@@ -184,9 +184,6 @@ def _run_single_hook(
     else:
         # print hook and dots first in case the hook takes a while to run
         output.write(_start_msg(start=hook.name, end_len=6, cols=cols))
-
-        if not hook.pass_filenames:
-            filenames = ()
         time_before = time.time()
         language = languages[hook.language]
         retcode, out = language.run_hook(hook, filenames, use_color)
@@ -213,10 +210,6 @@ def _run_single_hook(
 
         if retcode:
             _subtle_line(f'- exit code: {retcode}', use_color)
-
-        # Print a message if failing due to file modifications
-        if files_modified:
-            _subtle_line('- files were modified by this hook', use_color)
 
         if out.strip():
             output.write_line()
