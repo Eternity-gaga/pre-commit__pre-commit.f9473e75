@@ -91,9 +91,9 @@ class Classifier:
         for filename in names:
             tags = self._types_for_file(filename)
             if (
+                    not exclude_types & tags and
                     tags >= types and
-                    (not types_or or tags & types_or) and
-                    not tags & exclude_types
+                    (not types_or or tags & types_or)
             ):
                 ret.append(filename)
         return ret
