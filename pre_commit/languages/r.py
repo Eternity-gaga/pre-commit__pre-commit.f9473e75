@@ -59,7 +59,6 @@ def _prefix_if_non_local_file_entry(
 
 
 def _rscript_exec() -> str:
-    r_home = os.environ.get('R_HOME')
     if r_home is None:
         return 'Rscript'
     else:
