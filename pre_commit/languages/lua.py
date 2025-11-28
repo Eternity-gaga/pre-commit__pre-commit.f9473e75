@@ -27,21 +27,13 @@ def _get_lua_version() -> str:  # pragma: win32 no cover
     return stdout.strip()
 
 
-def get_env_patch(d: str) -> PatchesT:  # pragma: win32 no cover
-    version = _get_lua_version()
-    so_ext = 'dll' if sys.platform == 'win32' else 'so'
+def get_env_patch(d: str) -> PatchesT:
+    """Return environment patches needed for Lua environment."""
+    lua_version = _get_lua_version()
     return (
         ('PATH', (os.path.join(d, 'bin'), os.pathsep, Var('PATH'))),
-        (
-            'LUA_PATH', (
-                os.path.join(d, 'share', 'lua', version, '?.lua;'),
-                os.path.join(d, 'share', 'lua', version, '?', 'init.lua;;'),
-            ),
-        ),
-        (
-            'LUA_CPATH',
-            (os.path.join(d, 'lib', 'lua', version, f'?.{so_ext};;'),),
-        ),
+        ('LUA_PATH', os.path.join(d, 'share', 'lua', lua_version, '?.lua')),
+        ('LUA_CPATH', os.path.join(d, 'lib', 'lua', lua_version, '?.so')),
     )
 
 
