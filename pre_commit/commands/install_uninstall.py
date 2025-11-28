@@ -128,14 +128,6 @@ def install(
         )
         return 1
 
-    for hook_type in _hook_types(config_file, hook_types):
-        _install_hook_script(
-            config_file, hook_type,
-            overwrite=overwrite,
-            skip_on_missing_config=skip_on_missing_config,
-            git_dir=git_dir,
-        )
-
     if hooks:
         install_hooks(config_file, store)
 
