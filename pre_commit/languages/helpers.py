@@ -101,17 +101,8 @@ def no_install(
 
 
 def target_concurrency(hook: Hook) -> int:
-    if hook.require_serial or 'PRE_COMMIT_NO_CONCURRENCY' in os.environ:
-        return 1
-    else:
-        # Travis appears to have a bunch of CPUs, but we can't use them all.
-        if 'TRAVIS' in os.environ:
-            return 2
-        else:
-            try:
-                return multiprocessing.cpu_count()
-            except NotImplementedError:
-                return 1
+    """Returns the number of available CPUs for parallel execution."""
+    return max(1, multiprocessing.cpu_count())
 
 
 def _shuffled(seq: Sequence[str]) -> list[str]:
