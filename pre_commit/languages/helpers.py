@@ -30,10 +30,6 @@ def exe_exists(exe: str) -> bool:
         return False
 
     homedir = os.path.expanduser('~')
-    try:
-        common: str | None = os.path.commonpath((found, homedir))
-    except ValueError:  # on windows, different drives raises ValueError
-        common = None
 
     return (
         # it is not in a /shims/ directory
