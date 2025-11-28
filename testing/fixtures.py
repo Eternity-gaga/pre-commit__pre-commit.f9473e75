@@ -30,11 +30,6 @@ def copy_tree_to_path(src_dir, dest_dir):
         srcname = os.path.join(src_dir, name)
         destname = os.path.join(dest_dir, name)
 
-        if os.path.isdir(srcname):
-            shutil.copytree(srcname, destname)
-        else:
-            shutil.copy(srcname, destname)
-
 
 def git_dir(tempdir_factory):
     path = tempdir_factory.get()
