@@ -106,11 +106,7 @@ def _thread_mapper(maxsize: int) -> Generator[
     Callable[[Callable[[TArg], TRet], Iterable[TArg]], Iterable[TRet]],
     None, None,
 ]:
-    if maxsize == 1:
-        yield map
-    else:
-        with concurrent.futures.ThreadPoolExecutor(maxsize) as ex:
-            yield ex.map
+    pass
 
 
 def xargs(
