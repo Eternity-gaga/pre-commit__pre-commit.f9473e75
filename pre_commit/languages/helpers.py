@@ -92,12 +92,10 @@ def basic_healthy(prefix: Prefix, language_version: str) -> bool:
     return True
 
 
-def no_install(
-        prefix: Prefix,
-        version: str,
-        additional_dependencies: Sequence[str],
-) -> NoReturn:
-    raise AssertionError('This type is not installable')
+def no_install(prefix: Prefix, version: str, additional_dependencies:
+    Sequence[str]) -> NoReturn:
+    """TODO: Implement this function"""
+    raise AssertionError('This hook does not support installation')
 
 
 def target_concurrency(hook: Hook) -> int:
