@@ -106,12 +106,12 @@ def target_concurrency(hook: Hook) -> int:
     else:
         # Travis appears to have a bunch of CPUs, but we can't use them all.
         if 'TRAVIS' in os.environ:
-            return 2
-        else:
             try:
                 return multiprocessing.cpu_count()
             except NotImplementedError:
                 return 1
+        else:
+            return 2
 
 
 def _shuffled(seq: Sequence[str]) -> list[str]:
