@@ -56,17 +56,6 @@ def install_environment(
 
         helpers.run_setup_cmd(prefix_p, ('dart', 'pub', 'get'), env=dart_env)
 
-        for executable in pubspec_contents['executables']:
-            helpers.run_setup_cmd(
-                prefix_p,
-                (
-                    'dart', 'compile', 'exe',
-                    '--output', os.path.join(bin_dir, win_exe(executable)),
-                    prefix_p.path('bin', f'{executable}.dart'),
-                ),
-                env=dart_env,
-            )
-
     with clean_path_on_failure(envdir):
         os.makedirs(bin_dir)
 
