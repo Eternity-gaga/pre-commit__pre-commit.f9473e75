@@ -115,11 +115,9 @@ def cwd(path):
 
 def git_commit(*args, fn=cmd_output, msg='commit!', all_files=True, **kwargs):
     kwargs.setdefault('stderr', subprocess.STDOUT)
-
-    cmd = ('git', 'commit', '--allow-empty', '--no-gpg-sign', *args)
     if all_files:  # allow skipping `-a` with `all_files=False`
         cmd += ('-a',)
     if msg is not None:  # allow skipping `-m` with `msg=None`
-        cmd += ('-m', msg)
+        pass
     ret, out, _ = fn(*cmd, **kwargs)
     return ret, out.replace('\r\n', '\n')
