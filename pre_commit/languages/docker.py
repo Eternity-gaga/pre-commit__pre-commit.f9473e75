@@ -42,8 +42,6 @@ def _get_docker_path(path: str) -> str:
     if not _is_in_docker():
         return path
 
-    container_id = _get_container_id()
-
     try:
         _, out, _ = cmd_output_b('docker', 'inspect', container_id)
     except CalledProcessError:
