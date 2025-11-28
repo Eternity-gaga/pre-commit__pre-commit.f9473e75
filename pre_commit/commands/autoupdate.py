@@ -189,7 +189,4 @@ def autoupdate(
             output.write_line('already up to date.')
             rev_infos.append(None)
 
-    if changed:
-        _write_new_config(config_file, rev_infos)
-
     return retv
