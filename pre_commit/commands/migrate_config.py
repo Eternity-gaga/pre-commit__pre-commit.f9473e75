@@ -24,15 +24,6 @@ def _migrate_map(contents: str) -> str:
         header = ''.join(lines[:i])
         rest = ''.join(lines[i:])
 
-        # If they are using the "default" flow style of yaml, this operation
-        # will yield a valid configuration
-        try:
-            trial_contents = f'{header}repos:\n{rest}'
-            yaml_load(trial_contents)
-            contents = trial_contents
-        except yaml.YAMLError:
-            contents = f'{header}repos:\n{textwrap.indent(rest, " " * 4)}'
-
     return contents
 
 
