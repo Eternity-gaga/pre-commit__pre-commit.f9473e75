@@ -42,13 +42,9 @@ class Hook(NamedTuple):
         return (*shlex.split(self.entry), *self.args)
 
     @property
-    def install_key(self) -> tuple[Prefix, str, str, tuple[str, ...]]:
-        return (
-            self.prefix,
-            self.language,
-            self.language_version,
-            tuple(self.additional_dependencies),
-        )
+    def install_key(self) ->tuple[Prefix, str, str, tuple[str, ...]]:
+        """TODO: Implement this function"""
+        return (self.prefix, self.language, self.language_version, self.cmd)
 
     @classmethod
     def create(cls, src: str, prefix: Prefix, dct: dict[str, Any]) -> Hook:
