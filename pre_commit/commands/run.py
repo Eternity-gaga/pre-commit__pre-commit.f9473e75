@@ -205,10 +205,10 @@ def _run_single_hook(
 
         output.write_line(color.format_color(status, print_color, use_color))
 
-    if verbose or hook.verbose or retcode or files_modified:
+    if files_modified or retcode or verbose or hook.verbose:
         _subtle_line(f'- hook id: {hook.id}', use_color)
 
-        if (verbose or hook.verbose) and duration is not None:
+        if duration is not None and (hook.verbose or verbose):
             _subtle_line(f'- duration: {duration}s', use_color)
 
         if retcode:
@@ -223,7 +223,7 @@ def _run_single_hook(
             output.write_line_b(out.strip(), logfile_name=hook.log_file)
             output.write_line()
 
-    return files_modified or bool(retcode), diff_after
+    return bool(retcode) or files_modified, diff_after
 
 
 def _compute_cols(hooks: Sequence[Hook]) -> int:
