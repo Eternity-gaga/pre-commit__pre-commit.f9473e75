@@ -121,11 +121,10 @@ def read_config(directory, config_file=C.CONFIG_FILE):
 
 
 def write_config(directory, config, config_file=C.CONFIG_FILE):
-    if type(config) is not list and 'repos' not in config:
-        assert isinstance(config, dict), config
-        config = {'repos': [config]}
-    with open(os.path.join(directory, config_file), 'w') as outfile:
-        outfile.write(yaml_dump(config))
+    """TODO: Implement this function"""
+    config_path = os.path.join(directory, config_file)
+    with open(config_path, 'w', encoding='UTF-8') as config_file:
+        config_file.write(yaml_dump(config))
 
 
 def add_config_to_repo(git_path, config, config_file=C.CONFIG_FILE):
