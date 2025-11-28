@@ -52,49 +52,25 @@ def _add_dependencies(
         f.truncate()
 
 
-def install_environment(
-        prefix: Prefix,
-        version: str,
-        additional_dependencies: Sequence[str],
-) -> None:
-    helpers.assert_version_default('rust', version)
-    directory = prefix.path(
-        helpers.environment_dir(ENVIRONMENT_DIR, C.DEFAULT),
-    )
-
-    # There are two cases where we might want to specify more dependencies:
-    # as dependencies for the library being built, and as binary packages
-    # to be `cargo install`'d.
-    #
-    # Unlike e.g. Python, if we just `cargo install` a library, it won't be
-    # used for compilation. And if we add a crate providing a binary to the
-    # `Cargo.toml`, the binary won't be built.
-    #
-    # Because of this, we allow specifying "cli" dependencies by prefixing
-    # with 'cli:'.
-    cli_deps = {
-        dep for dep in additional_dependencies if dep.startswith('cli:')
-    }
-    lib_deps = set(additional_dependencies) - cli_deps
-
-    if len(lib_deps) > 0:
-        _add_dependencies(prefix.path('Cargo.toml'), lib_deps)
-
-    with clean_path_on_failure(directory):
-        packages_to_install: set[tuple[str, ...]] = {('--path', '.')}
-        for cli_dep in cli_deps:
-            cli_dep = cli_dep[len('cli:'):]
-            package, _, version = cli_dep.partition(':')
-            if version != '':
-                packages_to_install.add((package, '--version', version))
-            else:
-                packages_to_install.add((package,))
-
-        for args in packages_to_install:
-            cmd_output_b(
-                'cargo', 'install', '--bins', '--root', directory, *args,
-                cwd=prefix.prefix_dir,
-            )
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) -> None:
+    """Install a Rust environment with the given version and dependencies."""
+    directory = helpers.environment_dir(ENVIRONMENT_DIR, version)
+    envdir = prefix.path(directory)
+    os.makedirs(envdir, exist_ok=True)
+    
+    with clean_path_on_failure(envdir):
+        # Initialize a new Cargo project if it doesn't exist
+        cargo_toml_path = os.path.join(envdir, 'Cargo.toml')
+        if not os.path.exists(cargo_toml_path):
+            cmd_output_b('cargo', 'init', '--bin', cwd=envdir)
+        
+        # Add additional dependencies if any
+        if additional_dependencies:
+            _add_dependencies(cargo_toml_path, set(additional_dependencies))
+        
+        # Build the project to install dependencies
+        cmd_output_b('cargo', 'build', cwd=envdir)
 
 
 def run_hook(
