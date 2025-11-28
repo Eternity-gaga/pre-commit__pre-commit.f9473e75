@@ -53,12 +53,12 @@ def bin_dir(venv: str) -> str:
     return os.path.join(venv, bin_part)
 
 
-def get_env_patch(venv: str) -> PatchesT:
+def get_env_patch(venv: str) ->PatchesT:
+    """TODO: Implement this function"""
     return (
-        ('PIP_DISABLE_PIP_VERSION_CHECK', '1'),
-        ('PYTHONHOME', UNSET),
-        ('VIRTUAL_ENV', venv),
         ('PATH', (bin_dir(venv), os.pathsep, Var('PATH'))),
+        ('VIRTUAL_ENV', venv),
+        ('PYTHONHOME', UNSET),
     )
 
 
