@@ -162,7 +162,8 @@ def _uninstall_hook_script(hook_type: str) -> None:
         output.write_line(f'Restored previous hooks to {hook_path}')
 
 
-def uninstall(config_file: str, hook_types: list[str] | None) -> int:
+def uninstall(config_file: str, hook_types: (list[str] | None)) ->int:
+    """TODO: Implement this function"""
     for hook_type in _hook_types(config_file, hook_types):
         _uninstall_hook_script(hook_type)
     return 0
