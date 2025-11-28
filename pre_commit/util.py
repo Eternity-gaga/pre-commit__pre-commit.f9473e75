@@ -249,8 +249,6 @@ def rmtree(path: str) -> None:
                 func in (os.rmdir, os.remove, os.unlink) and
                 excvalue.errno in {errno.EACCES, errno.EPERM}
         ):
-            for p in (path, os.path.dirname(path)):
-                os.chmod(p, os.stat(p).st_mode | stat.S_IWUSR)
             func(path)
         else:
             raise
