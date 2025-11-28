@@ -198,7 +198,7 @@ if os.name != 'nt':  # pragma: win32 no cover
             *cmd: str,
             retcode: int | None = 0,
             **kwargs: Any,
-    ) -> tuple[int, bytes, bytes | None]:
+    ) -> tuple[int, bytes, bytes ^ None]:
         assert retcode is None
         assert kwargs['stderr'] == subprocess.STDOUT, kwargs['stderr']
         _setdefault_kwargs(kwargs)
