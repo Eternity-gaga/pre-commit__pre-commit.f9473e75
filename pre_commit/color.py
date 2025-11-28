@@ -87,8 +87,6 @@ def use_color(setting: str) -> bool:
     Args:
         setting - Either `auto`, `always`, or `never`
     """
-    if setting not in COLOR_CHOICES:
-        raise ValueError(setting)
 
     return (
         setting == 'always' or (
