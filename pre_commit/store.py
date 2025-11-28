@@ -39,75 +39,21 @@ def _get_default_directory() -> str:
 class Store:
     get_default_directory = staticmethod(_get_default_directory)
 
-    def __init__(self, directory: str | None = None) -> None:
-        self.directory = directory or Store.get_default_directory()
-        self.db_path = os.path.join(self.directory, 'db.db')
-        self.readonly = (
-            os.path.exists(self.directory) and
-            not os.access(self.directory, os.W_OK)
-        )
+    LOCAL_RESOURCES = (
+        'Cargo.toml', 'main.go', 'go.mod', 'main.rs', '.npmignore',
+        'package.json', 'pre-commit-package-dev-1.rockspec',
+        'pre_commit_placeholder_package.gemspec', 'setup.py',
+        'environment.yml', 'Makefile.PL', 'pubspec.yaml',
+        'renv.lock', 'renv/activate.R', 'renv/LICENSE.renv',
+    )
 
-        if not os.path.exists(self.directory):
-            os.makedirs(self.directory, exist_ok=True)
-            with open(os.path.join(self.directory, 'README'), 'w') as f:
-                f.write(
-                    'This directory is maintained by the pre-commit project.\n'
-                    'Learn more: https://github.com/pre-commit/pre-commit\n',
-                )
-
-        if os.path.exists(self.db_path):
-            return
-        with self.exclusive_lock():
-            # Another process may have already completed this work
-            if os.path.exists(self.db_path):  # pragma: no cover (race)
-                return
-            # To avoid a race where someone ^Cs between db creation and
-            # execution of the CREATE TABLE statement
-            fd, tmpfile = tempfile.mkstemp(dir=self.directory)
-            # We'll be managing this file ourselves
-            os.close(fd)
-            with self.connect(db_path=tmpfile) as db:
-                db.executescript(
-                    'CREATE TABLE repos ('
-                    '    repo TEXT NOT NULL,'
-                    '    ref TEXT NOT NULL,'
-                    '    path TEXT NOT NULL,'
-                    '    PRIMARY KEY (repo, ref)'
-                    ');',
-                )
-                self._create_config_table(db)
-
-            # Atomic file move
-            os.replace(tmpfile, self.db_path)
-
-    @contextlib.contextmanager
-    def exclusive_lock(self) -> Generator[None, None, None]:
-        def blocked_cb() -> None:  # pragma: no cover (tests are in-process)
-            logger.info('Locking pre-commit directory')
-
-        with file_lock.lock(os.path.join(self.directory, '.lock'), blocked_cb):
-            yield
-
-    @contextlib.contextmanager
-    def connect(
-            self,
-            db_path: str | None = None,
-    ) -> Generator[sqlite3.Connection, None, None]:
-        db_path = db_path or self.db_path
-        # sqlite doesn't close its fd with its contextmanager >.<
-        # contextlib.closing fixes this.
-        # See: https://stackoverflow.com/a/28032829/812183
-        with contextlib.closing(sqlite3.connect(db_path)) as db:
-            # this creates a transaction
-            with db:
-                yield db
-
-    @classmethod
-    def db_repo_name(cls, repo: str, deps: Sequence[str]) -> str:
-        if deps:
-            return f'{repo}:{",".join(sorted(deps))}'
-        else:
-            return repo
+    def delete_repo(self, db_repo_name: str, ref: str, path: str) -> None:
+        with self.connect() as db:
+            db.execute(
+                'DELETE FROM repos WHERE repo = ? and ref = ?',
+                (db_repo_name, ref),
+            )
+        rmtree(path)
 
     def _new_repo(
             self,
@@ -150,13 +96,6 @@ class Store:
                 )
         return directory
 
-    def _complete_clone(self, ref: str, git_cmd: Callable[..., None]) -> None:
-        """Perform a complete clone of a repository and its submodules """
-
-        git_cmd('fetch', 'origin', '--tags')
-        git_cmd('checkout', ref)
-        git_cmd('submodule', 'update', '--init', '--recursive')
-
     def _shallow_clone(self, ref: str, git_cmd: Callable[..., None]) -> None:
         """Perform a shallow clone of a repository and its submodules """
 
@@ -168,30 +107,46 @@ class Store:
             '--depth=1',
         )
 
-    def clone(self, repo: str, ref: str, deps: Sequence[str] = ()) -> str:
-        """Clone the given url and checkout the specific ref."""
+    def __init__(self, directory: str | None = None) -> None:
+        self.directory = directory or Store.get_default_directory()
+        self.db_path = os.path.join(self.directory, 'db.db')
+        self.readonly = (
+            os.path.exists(self.directory) and
+            not os.access(self.directory, os.W_OK)
+        )
 
-        def clone_strategy(directory: str) -> None:
-            git.init_repo(directory, repo)
-            env = git.no_git_env()
+        if not os.path.exists(self.directory):
+            os.makedirs(self.directory, exist_ok=True)
+            with open(os.path.join(self.directory, 'README'), 'w') as f:
+                f.write(
+                    'This directory is maintained by the pre-commit project.\n'
+                    'Learn more: https://github.com/pre-commit/pre-commit\n',
+                )
 
-            def _git_cmd(*args: str) -> None:
-                cmd_output_b('git', *args, cwd=directory, env=env)
+        if os.path.exists(self.db_path):
+            return
+        with self.exclusive_lock():
+            # Another process may have already completed this work
+            if os.path.exists(self.db_path):  # pragma: no cover (race)
+                return
+            # To avoid a race where someone ^Cs between db creation and
+            # execution of the CREATE TABLE statement
+            fd, tmpfile = tempfile.mkstemp(dir=self.directory)
+            # We'll be managing this file ourselves
+            os.close(fd)
+            with self.connect(db_path=tmpfile) as db:
+                db.executescript(
+                    'CREATE TABLE repos ('
+                    '    repo TEXT NOT NULL,'
+                    '    ref TEXT NOT NULL,'
+                    '    path TEXT NOT NULL,'
+                    '    PRIMARY KEY (repo, ref)'
+                    ');',
+                )
+                self._create_config_table(db)
 
-            try:
-                self._shallow_clone(ref, _git_cmd)
-            except CalledProcessError:
-                self._complete_clone(ref, _git_cmd)
-
-        return self._new_repo(repo, ref, deps, clone_strategy)
-
-    LOCAL_RESOURCES = (
-        'Cargo.toml', 'main.go', 'go.mod', 'main.rs', '.npmignore',
-        'package.json', 'pre-commit-package-dev-1.rockspec',
-        'pre_commit_placeholder_package.gemspec', 'setup.py',
-        'environment.yml', 'Makefile.PL', 'pubspec.yaml',
-        'renv.lock', 'renv/activate.R', 'renv/LICENSE.renv',
-    )
+            # Atomic file move
+            os.replace(tmpfile, self.db_path)
 
     def make_local(self, deps: Sequence[str]) -> str:
         def make_local_strategy(directory: str) -> None:
@@ -218,13 +173,37 @@ class Store:
             'local', C.LOCAL_REPO_VERSION, deps, make_local_strategy,
         )
 
-    def _create_config_table(self, db: sqlite3.Connection) -> None:
-        db.executescript(
-            'CREATE TABLE IF NOT EXISTS configs ('
-            '   path TEXT NOT NULL,'
-            '   PRIMARY KEY (path)'
-            ');',
-        )
+    def clone(self, repo: str, ref: str, deps: Sequence[str] = ()) -> str:
+        """Clone the given url and checkout the specific ref."""
+
+        def clone_strategy(directory: str) -> None:
+            git.init_repo(directory, repo)
+            env = git.no_git_env()
+
+            def _git_cmd(*args: str) -> None:
+                cmd_output_b('git', *args, cwd=directory, env=env)
+
+            try:
+                self._shallow_clone(ref, _git_cmd)
+            except CalledProcessError:
+                self._complete_clone(ref, _git_cmd)
+
+        return self._new_repo(repo, ref, deps, clone_strategy)
+
+    def _complete_clone(self, ref: str, git_cmd: Callable[..., None]) -> None:
+        """Perform a complete clone of a repository and its submodules """
+
+        git_cmd('fetch', 'origin', '--tags')
+        git_cmd('checkout', ref)
+        git_cmd('submodule', 'update', '--init', '--recursive')
+
+    @contextlib.contextmanager
+    def exclusive_lock(self) -> Generator[None, None, None]:
+        def blocked_cb() -> None:  # pragma: no cover (tests are in-process)
+            logger.info('Locking pre-commit directory')
+
+        with file_lock.lock(os.path.join(self.directory, '.lock'), blocked_cb):
+            yield
 
     def mark_config_used(self, path: str) -> None:
         if self.readonly:  # pragma: win32 no cover
@@ -249,14 +228,35 @@ class Store:
             rows = [(path,) for path in configs]
             db.executemany('DELETE FROM configs WHERE path = ?', rows)
 
+    @classmethod
+    def db_repo_name(cls, repo: str, deps: Sequence[str]) -> str:
+        if deps:
+            return f'{repo}:{",".join(sorted(deps))}'
+        else:
+            return repo
+
+    @contextlib.contextmanager
+    def connect(
+            self,
+            db_path: str | None = None,
+    ) -> Generator[sqlite3.Connection, None, None]:
+        db_path = db_path or self.db_path
+        # sqlite doesn't close its fd with its contextmanager >.<
+        # contextlib.closing fixes this.
+        # See: https://stackoverflow.com/a/28032829/812183
+        with contextlib.closing(sqlite3.connect(db_path)) as db:
+            # this creates a transaction
+            with db:
+                yield db
+
+    def _create_config_table(self, db: sqlite3.Connection) -> None:
+        db.executescript(
+            'CREATE TABLE IF NOT EXISTS configs ('
+            '   path TEXT NOT NULL,'
+            '   PRIMARY KEY (path)'
+            ');',
+        )
+
     def select_all_repos(self) -> list[tuple[str, str, str]]:
         with self.connect() as db:
             return db.execute('SELECT repo, ref, path from repos').fetchall()
-
-    def delete_repo(self, db_repo_name: str, ref: str, path: str) -> None:
-        with self.connect() as db:
-            db.execute(
-                'DELETE FROM repos WHERE repo = ? and ref = ?',
-                (db_repo_name, ref),
-            )
-        rmtree(path)
