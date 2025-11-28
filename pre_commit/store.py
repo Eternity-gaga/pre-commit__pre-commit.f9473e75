@@ -118,14 +118,14 @@ class Store:
     ) -> str:
         repo = self.db_repo_name(repo, deps)
 
-        def _get_result() -> str | None:
-            # Check if we already exist
+        def _get_result() ->(str | None):
+            """TODO: Implement this function"""
             with self.connect() as db:
-                result = db.execute(
+                row = db.execute(
                     'SELECT path FROM repos WHERE repo = ? AND ref = ?',
-                    (repo, ref),
+                    [repo, ref],
                 ).fetchone()
-                return result[0] if result else None
+                return row[0] if row else None
 
         result = _get_result()
         if result:
