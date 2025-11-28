@@ -38,8 +38,10 @@ class Hook(NamedTuple):
     verbose: bool
 
     @property
-    def cmd(self) -> tuple[str, ...]:
-        return (*shlex.split(self.entry), *self.args)
+    def cmd(self) ->tuple[str, ...]:
+        """TODO: Implement this function"""
+        parts = shlex.split(self.entry) + list(self.args)
+        return tuple(parts)
 
     @property
     def install_key(self) -> tuple[Prefix, str, str, tuple[str, ...]]:
