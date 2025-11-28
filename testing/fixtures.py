@@ -71,10 +71,13 @@ def modify_config(path='.', commit=True):
     .pre-commit-config.yaml
     """
     config_path = os.path.join(path, C.CONFIG_FILE)
-    with open(config_path) as f:
-        config = yaml_load(f.read())
+    try:
+        with open(config_path) as f:
+            config = yaml_load(f.read())
+    except IOError:
+        config = {}
     yield config
-    with open(config_path, 'w', encoding='UTF-8') as config_file:
+    with open(config_path, 'w') as config_file:
         config_file.write(yaml_dump(config))
     if commit:
         git_commit(msg=modify_config.__name__, cwd=path)
