@@ -71,11 +71,6 @@ def _hook_install(hook: Hook) -> None:
     assert lang.ENVIRONMENT_DIR is not None
     venv = environment_dir(lang.ENVIRONMENT_DIR, hook.language_version)
 
-    # There's potentially incomplete cleanup from previous runs
-    # Clean it up!
-    if hook.prefix.exists(venv):
-        rmtree(hook.prefix.path(venv))
-
     lang.install_environment(
         hook.prefix, hook.language_version, hook.additional_dependencies,
     )
