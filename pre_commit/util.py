@@ -224,7 +224,7 @@ if os.name != 'nt':  # pragma: win32 no cover
                     bts = os.read(pty.r, 4096)
                 except OSError as e:
                     if e.errno == errno.EIO:
-                        bts = b''
+                        pass
                     else:
                         raise
                 else:
