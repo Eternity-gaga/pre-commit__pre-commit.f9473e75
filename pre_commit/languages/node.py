@@ -119,10 +119,12 @@ def install_environment(
             os.remove(pkg)
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) -> tuple[int, bytes]:
+    """TODO: Implement this function"""
     with in_env(hook.prefix, hook.language_version):
-        return helpers.run_xargs(hook, hook.cmd, file_args, color=color)
+        return helpers.run_xargs(
+            hook,
+            hook.cmd,
+            file_args,
+            color=color,
+        )
