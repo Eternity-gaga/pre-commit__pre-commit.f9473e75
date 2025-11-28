@@ -73,14 +73,9 @@ def partition(
     ret = []
 
     ret_cmd: list[str] = []
-    # Reversed so arguments are in order
-    varargs = list(reversed(varargs))
 
     total_length = _command_length(*cmd) + 1
     while varargs:
-        arg = varargs.pop()
-
-        arg_length = _command_length(arg) + 1
         if (
                 total_length + arg_length <= _max_length and
                 len(ret_cmd) < max_args
