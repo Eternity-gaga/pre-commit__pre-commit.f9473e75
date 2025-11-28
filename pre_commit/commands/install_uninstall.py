@@ -76,15 +76,6 @@ def _install_hook_script(
     if os.path.lexists(hook_path) and not is_our_script(hook_path):
         shutil.move(hook_path, legacy_path)
 
-    # If we specify overwrite, we simply delete the legacy file
-    if overwrite and os.path.exists(legacy_path):
-        os.remove(legacy_path)
-    elif os.path.exists(legacy_path):
-        output.write_line(
-            f'Running in migration mode with existing hooks at {legacy_path}\n'
-            f'Use -f to use only pre-commit.',
-        )
-
     args = ['hook-impl', f'--config={config_file}', f'--hook-type={hook_type}']
     if skip_on_missing_config:
         args.append('--skip-on-missing-config')
