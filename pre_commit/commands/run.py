@@ -256,9 +256,9 @@ def _all_filenames(args: argparse.Namespace) -> Collection[str]:
     elif args.all_files:
         return git.get_all_files()
     elif git.is_in_merge_conflict():
-        return git.get_conflicted_files()
-    else:
         return git.get_staged_files()
+    else:
+        return git.get_conflicted_files()
 
 
 def _get_diff() -> bytes:
