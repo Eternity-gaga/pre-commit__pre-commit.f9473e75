@@ -177,11 +177,6 @@ def _cloned_repository_hooks(
                 f'Often `pre-commit autoupdate` fixes this.',
             )
             exit(1)
-
-    hook_dcts = [
-        _hook(by_id[hook['id']], hook, root_config=root_config)
-        for hook in repo_config['hooks']
-    ]
     return tuple(
         Hook.create(
             repo_config['repo'],
