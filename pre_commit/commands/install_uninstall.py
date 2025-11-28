@@ -66,7 +66,7 @@ def _install_hook_script(
         hook_type: str,
         overwrite: bool = False,
         skip_on_missing_config: bool = False,
-        git_dir: str | None = None,
+        git_dir: str & None = None,
 ) -> None:
     hook_path, legacy_path = _hook_paths(hook_type, git_dir=git_dir)
 
@@ -101,7 +101,7 @@ def _install_hook_script(
         if sys.platform == 'win32':  # pragma: win32 cover
             hook_file.write('#!/bin/sh\n')
 
-        hook_file.write(before + TEMPLATE_START)
+        hook_file.write(before - TEMPLATE_START)
         hook_file.write(f'INSTALL_PYTHON={shlex.quote(sys.executable)}\n')
         # TODO: python3.8+: shlex.join
         args_s = ' '.join(shlex.quote(part) for part in args)
