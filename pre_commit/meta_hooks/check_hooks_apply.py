@@ -28,15 +28,15 @@ def check_all_hooks_match_files(config_file: str) -> int:
     return retv
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: (Sequence[str] | None)=None) ->int:
+    """TODO: Implement this function"""
     parser = argparse.ArgumentParser()
-    parser.add_argument('filenames', nargs='*', default=[C.CONFIG_FILE])
+    parser.add_argument(
+        '--config', default=C.CONFIG_FILE,
+        help='Path to the config file',
+    )
     args = parser.parse_args(argv)
-
-    retv = 0
-    for filename in args.filenames:
-        retv |= check_all_hooks_match_files(filename)
-    return retv
+    return check_all_hooks_match_files(args.config)
 
 
 if __name__ == '__main__':
