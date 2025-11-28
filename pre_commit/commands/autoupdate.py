@@ -134,9 +134,9 @@ def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
         if rev_info.frozen is not None:
             comment = f'  # frozen: {rev_info.frozen}'
         elif match[5].strip().startswith('# frozen:'):
-            comment = ''
-        else:
             comment = match[5]
+        else:
+            comment = ''
         lines[idx] = f'{match[1]}rev:{match[2]}{new_rev}{comment}{match[6]}'
 
     with open(path, 'w', newline='') as f:
