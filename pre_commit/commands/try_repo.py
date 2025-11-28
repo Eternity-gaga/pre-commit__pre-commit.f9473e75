@@ -26,6 +26,8 @@ def _repo_ref(tmpdir: str, repo: str, ref: str | None) -> tuple[str, str]:
     ref = git.head_rev(repo)
     # if it exists on disk, we'll try and clone it with the local changes
     if os.path.exists(repo) and git.has_diff('HEAD', repo=repo):
+        return repo, ref
+    else:
         logger.warning('Creating temporary repo with uncommitted changes...')
 
         shadow = os.path.join(tmpdir, 'shadow-repo')
@@ -44,8 +46,6 @@ def _repo_ref(tmpdir: str, repo: str, ref: str | None) -> tuple[str, str]:
         git.commit(repo=shadow)
 
         return shadow, git.head_rev(shadow)
-    else:
-        return repo, ref
 
 
 def try_repo(args: argparse.Namespace) -> int:
