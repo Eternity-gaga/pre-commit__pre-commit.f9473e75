@@ -122,30 +122,37 @@ def _oserror_to_output(e: OSError) -> tuple[int, bytes, None]:
     return 1, force_bytes(e).rstrip(b'\n') + b'\n', None
 
 
-def cmd_output_b(
-        *cmd: str,
-        retcode: int | None = 0,
-        **kwargs: Any,
-) -> tuple[int, bytes, bytes | None]:
+def cmd_output_b(*cmd: str, retcode: (int | None)=0, **kwargs: Any) ->tuple[
+    int, bytes, bytes | None]:
+    """Run a command and return its output as bytes.
+
+    Args:
+        *cmd: Command to run.
+        retcode: Expected return code. If None, any return code is accepted.
+            If non-None and the return code doesn't match, raises CalledProcessError.
+        **kwargs: Additional kwargs to pass to subprocess.Popen.
+    Returns:
+        Tuple of (returncode, stdout_bytes, stderr_bytes)
+    """
     _setdefault_kwargs(kwargs)
 
     try:
         cmd = parse_shebang.normalize_cmd(cmd)
     except parse_shebang.ExecutableNotFoundError as e:
-        returncode, stdout_b, stderr_b = e.to_output()
-    else:
-        try:
-            proc = subprocess.Popen(cmd, **kwargs)
-        except OSError as e:
-            returncode, stdout_b, stderr_b = _oserror_to_output(e)
-        else:
-            stdout_b, stderr_b = proc.communicate()
-            returncode = proc.returncode
+        return e.to_output()
 
-    if retcode is not None and retcode != returncode:
-        raise CalledProcessError(returncode, cmd, retcode, stdout_b, stderr_b)
+    try:
+        proc = subprocess.Popen(cmd, **kwargs)
+        stdout, stderr = proc.communicate()
+    except OSError as e:
+        return _oserror_to_output(e)
 
-    return returncode, stdout_b, stderr_b
+    if retcode is not None and proc.returncode != retcode:
+        raise CalledProcessError(
+            proc.returncode, cmd, retcode, stdout, stderr,
+        )
+
+    return proc.returncode, stdout, stderr
 
 
 def cmd_output(*cmd: str, **kwargs: Any) -> tuple[int, str, str | None]:
