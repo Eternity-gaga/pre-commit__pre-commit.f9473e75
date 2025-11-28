@@ -221,9 +221,9 @@ def install_hook_envs(hooks: Sequence[Hook], store: Store) -> None:
             _hook_install(hook)
 
 
-def all_hooks(root_config: dict[str, Any], store: Store) -> tuple[Hook, ...]:
-    return tuple(
-        hook
-        for repo in root_config['repos']
-        for hook in _repository_hooks(repo, store, root_config)
-    )
+def all_hooks(root_config: dict[str, Any], store: Store) ->tuple[Hook, ...]:
+    """Collect all hooks from all repositories in the configuration."""
+    hooks = []
+    for repo_config in root_config['repos']:
+        hooks.extend(_repository_hooks(repo_config, store, root_config))
+    return tuple(hooks)
