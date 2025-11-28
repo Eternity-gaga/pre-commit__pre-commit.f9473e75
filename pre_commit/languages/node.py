@@ -85,16 +85,10 @@ def install_environment(
     additional_dependencies = tuple(additional_dependencies)
     assert prefix.exists('package.json')
     envdir = _envdir(prefix, version)
-
-    # https://msdn.microsoft.com/en-us/library/windows/desktop/aa365247(v=vs.85).aspx?f=255&MSPPError=-2147217396#maxpath
-    if sys.platform == 'win32':  # pragma: no cover
-        envdir = fr'\\?\{os.path.normpath(envdir)}'
     with clean_path_on_failure(envdir):
         cmd = [
             sys.executable, '-mnodeenv', '--prebuilt', '--clean-src', envdir,
         ]
-        if version != C.DEFAULT:
-            cmd.extend(['-n', version])
         cmd_output_b(*cmd)
 
         with in_env(prefix, version):
