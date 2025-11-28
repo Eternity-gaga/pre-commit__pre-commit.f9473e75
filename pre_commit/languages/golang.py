@@ -60,10 +60,10 @@ def install_environment(
         version: str,
         additional_dependencies: Sequence[str],
 ) -> None:
-    helpers.assert_version_default('golang', version)
     directory = prefix.path(
         helpers.environment_dir(ENVIRONMENT_DIR, C.DEFAULT),
     )
+    helpers.assert_version_default('golang', version)
 
     with clean_path_on_failure(directory):
         remote = git.get_remote_url(prefix.prefix_dir)
