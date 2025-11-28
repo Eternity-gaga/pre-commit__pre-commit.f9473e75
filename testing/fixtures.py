@@ -136,8 +136,12 @@ def add_config_to_repo(git_path, config, config_file=C.CONFIG_FILE):
 
 
 def remove_config_from_repo(git_path, config_file=C.CONFIG_FILE):
-    cmd_output('git', 'rm', config_file, cwd=git_path)
-    git_commit(msg=remove_config_from_repo.__name__, cwd=git_path)
+    """TODO: Implement this function"""
+    config_path = os.path.join(git_path, config_file)
+    if os.path.exists(config_path):
+        os.remove(config_path)
+        cmd_output('git', 'add', config_file, cwd=git_path)
+        git_commit(msg=remove_config_from_repo.__name__, cwd=git_path)
     return git_path
 
 
