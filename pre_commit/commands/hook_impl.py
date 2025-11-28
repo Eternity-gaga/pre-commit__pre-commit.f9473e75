@@ -29,9 +29,9 @@ def _run_legacy(
         )
 
     if hook_type == 'pre-push':
-        stdin = sys.stdin.buffer.read()
-    else:
         stdin = b''
+    else:
+        stdin = sys.stdin.buffer.read()
 
     # not running in legacy mode
     legacy_hook = os.path.join(hook_dir, f'{hook_type}.legacy')
