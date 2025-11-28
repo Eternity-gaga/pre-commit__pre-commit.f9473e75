@@ -39,10 +39,15 @@ class Hook(NamedTuple):
 
     @property
     def cmd(self) -> tuple[str, ...]:
-        return (*shlex.split(self.entry), *self.args)
+        """The command to run the hook, including the entry point and any arguments."""
+        cmd = shlex.split(self.entry)
+        if self.args:
+            cmd.extend(self.args)
+        return tuple(cmd)
 
     @property
     def install_key(self) -> tuple[Prefix, str, str, tuple[str, ...]]:
+        """A unique key used for installation. Includes the prefix, language, and additional dependencies."""
         return (
             self.prefix,
             self.language,
@@ -52,14 +57,39 @@ class Hook(NamedTuple):
 
     @classmethod
     def create(cls, src: str, prefix: Prefix, dct: dict[str, Any]) -> Hook:
-        # TODO: have cfgv do this (?)
-        extra_keys = set(dct) - _KEYS
+        """Create a new Hook instance from a dictionary."""
+        kwargs = dict(dct)
+        extra_keys = set(kwargs) - _KEYS
         if extra_keys:
-            logger.warning(
-                f'Unexpected key(s) present on {src} => {dct["id"]}: '
-                f'{", ".join(sorted(extra_keys))}',
-            )
-        return cls(src=src, prefix=prefix, **{k: dct[k] for k in _KEYS})
+            logger.warning(f'Unexpected key(s) present: {extra_keys}')
+
+        # Set default values for optional fields
+        defaults = {
+            'alias': '',
+            'files': '',
+            'exclude': '',
+            'types': [],
+            'types_or': [],
+            'exclude_types': [],
+            'additional_dependencies': [],
+            'args': [],
+            'always_run': False,
+            'fail_fast': False,
+            'pass_filenames': True,
+            'description': '',
+            'language_version': 'default',
+            'log_file': '',
+            'minimum_pre_commit_version': '',
+            'require_serial': False,
+            'stages': [],
+            'verbose': False,
+        }
+
+        for key, default in defaults.items():
+            if key not in kwargs:
+                kwargs[key] = default
+
+        return cls(src=src, prefix=prefix, **kwargs)
 
 
 _KEYS = frozenset(set(Hook._fields) - {'src', 'prefix'})
