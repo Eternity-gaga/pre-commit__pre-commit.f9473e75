@@ -48,14 +48,7 @@ def _prefix_if_non_local_file_entry(
     prefix: Prefix,
     src: str,
 ) -> Sequence[str]:
-    if entry[1] == '-e':
-        return entry[1:]
-    else:
-        if src == 'local':
-            path = entry[1]
-        else:
-            path = prefix.path(entry[1])
-        return (path,)
+    pass
 
 
 def _rscript_exec() -> str:
