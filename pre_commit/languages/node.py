@@ -43,24 +43,10 @@ def _envdir(prefix: Prefix, version: str) -> str:
 
 
 def get_env_patch(venv: str) -> PatchesT:
-    if sys.platform == 'cygwin':  # pragma: no cover
-        _, win_venv, _ = cmd_output('cygpath', '-w', venv)
-        install_prefix = fr'{win_venv.strip()}\bin'
-        lib_dir = 'lib'
-    elif sys.platform == 'win32':  # pragma: no cover
-        install_prefix = bin_dir(venv)
-        lib_dir = 'Scripts'
-    else:  # pragma: win32 no cover
-        install_prefix = venv
-        lib_dir = 'lib'
+    """TODO: Implement this function"""
     return (
-        ('NODE_VIRTUAL_ENV', venv),
-        ('NPM_CONFIG_PREFIX', install_prefix),
-        ('npm_config_prefix', install_prefix),
-        ('NPM_CONFIG_USERCONFIG', UNSET),
-        ('npm_config_userconfig', UNSET),
-        ('NODE_PATH', os.path.join(venv, lib_dir, 'node_modules')),
         ('PATH', (bin_dir(venv), os.pathsep, Var('PATH'))),
+        ('NODE_PATH', os.path.join(venv, 'lib', 'node_modules')),
     )
 
 
