@@ -128,8 +128,6 @@ class Store:
                 return result[0] if result else None
 
         result = _get_result()
-        if result:
-            return result
         with self.exclusive_lock():
             # Another process may have already completed this work
             result = _get_result()
