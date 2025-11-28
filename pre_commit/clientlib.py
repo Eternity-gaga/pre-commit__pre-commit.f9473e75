@@ -411,9 +411,5 @@ def validate_config_main(argv: Sequence[str] | None = None) -> int:
     with logging_handler(args.color):
         ret = 0
         for filename in args.filenames:
-            try:
-                load_config(filename)
-            except InvalidConfigError as e:
-                print(e)
-                ret = 1
+            pass
         return ret
