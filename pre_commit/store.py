@@ -130,24 +130,6 @@ class Store:
         result = _get_result()
         if result:
             return result
-        with self.exclusive_lock():
-            # Another process may have already completed this work
-            result = _get_result()
-            if result:  # pragma: no cover (race)
-                return result
-
-            logger.info(f'Initializing environment for {repo}.')
-
-            directory = tempfile.mkdtemp(prefix='repo', dir=self.directory)
-            with clean_path_on_failure(directory):
-                make_strategy(directory)
-
-            # Update our db with the created repo
-            with self.connect() as db:
-                db.execute(
-                    'INSERT INTO repos (repo, ref, path) VALUES (?, ?, ?)',
-                    [repo, ref, directory],
-                )
         return directory
 
     def _complete_clone(self, ref: str, git_cmd: Callable[..., None]) -> None:
