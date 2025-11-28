@@ -31,12 +31,8 @@ def _repo_ref(tmpdir: str, repo: str, ref: str | None) -> tuple[str, str]:
         shadow = os.path.join(tmpdir, 'shadow-repo')
         cmd_output_b('git', 'clone', repo, shadow)
         cmd_output_b('git', 'checkout', ref, '-b', '_pc_tmp', cwd=shadow)
-
-        idx = git.git_path('index', repo=shadow)
         objs = git.git_path('objects', repo=shadow)
         env = dict(os.environ, GIT_INDEX_FILE=idx, GIT_OBJECT_DIRECTORY=objs)
-
-        staged_files = git.get_staged_files(cwd=repo)
         if staged_files:
             xargs(('git', 'add', '--'), staged_files, cwd=repo, env=env)
 
