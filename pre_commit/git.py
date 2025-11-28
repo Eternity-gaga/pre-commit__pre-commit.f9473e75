@@ -222,25 +222,28 @@ def git_path(name: str, repo: str = '.') -> str:
 
 def check_for_cygwin_mismatch() -> None:
     """See https://github.com/pre-commit/pre-commit/issues/354"""
-    if sys.platform in ('cygwin', 'win32'):  # pragma: no cover (windows)
-        is_cygwin_python = sys.platform == 'cygwin'
-        try:
-            toplevel = get_root()
-        except FatalError:  # skip the check if we're not in a git repo
-            return
-        is_cygwin_git = toplevel.startswith('/')
+    if sys.platform != 'win32':
+        return
 
-        if is_cygwin_python ^ is_cygwin_git:
-            exe_type = {True: '(cygwin)', False: '(windows)'}
-            logger.warn(
-                f'pre-commit has detected a mix of cygwin python / git\n'
-                f'This combination is not supported, it is likely you will '
-                f'receive an error later in the program.\n'
-                f'Make sure to use cygwin git+python while using cygwin\n'
-                f'These can be installed through the cygwin installer.\n'
-                f' - python {exe_type[is_cygwin_python]}\n'
-                f' - git {exe_type[is_cygwin_git]}\n',
-            )
+    try:
+        git_exec_path = cmd_output('git', '--exec-path')[1].strip()
+    except CalledProcessError:
+        return
+
+    cwd = os.getcwd()
+    has_cygdrive_git = '/cygdrive/' in git_exec_path.replace('\\', '/')
+    has_win32_cwd = ':\\' in cwd
+
+    if has_cygdrive_git and has_win32_cwd:
+        raise FatalError(
+            'Your git was installed via cygwin, but you are using a '
+            'windows-style (non-cygwin) shell.  This will cause git to '
+            'not be found in the PATH.  Either:\n'
+            '1. Use cygwin shell (and make sure your hooks are installed '
+            'via cygwin)\n'
+            '2. Install git for windows and use the windows shell\n'
+            'See https://github.com/pre-commit/pre-commit/issues/354',
+        )
 
 
 def get_best_candidate_tag(rev: str, git_repo: str) -> str:
