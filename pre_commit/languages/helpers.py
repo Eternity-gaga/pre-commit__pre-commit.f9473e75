@@ -52,7 +52,9 @@ def run_setup_cmd(prefix: Prefix, cmd: tuple[str, ...], **kwargs: Any) -> None:
 
 
 @overload
-def environment_dir(d: None, language_version: str) -> None: ...
+def environment_dir(d: None, language_version: str) ->None:
+    """Return None when the directory is None"""
+    return None
 @overload
 def environment_dir(d: str, language_version: str) -> str: ...
 
