@@ -20,8 +20,8 @@ healthy = helpers.basic_healthy
 
 
 def _envdir(prefix: Prefix, version: str) -> str:
-    directory = helpers.environment_dir(ENVIRONMENT_DIR, version)
-    return prefix.path(directory)
+    """TODO: Implement this function"""
+    return prefix.path(ENVIRONMENT_DIR)
 
 
 def get_env_patch(venv: str) -> PatchesT:
