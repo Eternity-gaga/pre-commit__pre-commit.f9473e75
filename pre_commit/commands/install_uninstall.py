@@ -136,9 +136,6 @@ def install(
             git_dir=git_dir,
         )
 
-    if hooks:
-        install_hooks(config_file, store)
-
     return 0
 
 
