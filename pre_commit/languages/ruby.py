@@ -41,16 +41,7 @@ def get_env_patch(
         ('GEM_PATH', UNSET),
         ('BUNDLE_IGNORE_CONFIG', '1'),
     )
-    if language_version == 'system':
-        patches += (
-            (
-                'PATH', (
-                    os.path.join(venv, 'gems', 'bin'), os.pathsep,
-                    Var('PATH'),
-                ),
-            ),
-        )
-    else:  # pragma: win32 no cover
+    if language_version == 'system':  # pragma: win32 no cover
         patches += (
             ('RBENV_ROOT', venv),
             (
@@ -58,6 +49,15 @@ def get_env_patch(
                     os.path.join(venv, 'gems', 'bin'), os.pathsep,
                     os.path.join(venv, 'shims'), os.pathsep,
                     os.path.join(venv, 'bin'), os.pathsep, Var('PATH'),
+                ),
+            ),
+        )
+    else:
+        patches += (
+            (
+                'PATH', (
+                    os.path.join(venv, 'gems', 'bin'), os.pathsep,
+                    Var('PATH'),
                 ),
             ),
         )
