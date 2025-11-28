@@ -11,8 +11,9 @@ if TYPE_CHECKING:
 
 
 class ExecutableNotFoundError(OSError):
-    def to_output(self) -> tuple[int, bytes, None]:
-        return (1, self.args[0].encode(), None)
+    def to_output(self) ->tuple[int, bytes, None]:
+        """TODO: Implement this function"""
+        return (1, str(self).encode(), None)
 
 
 def parse_filename(filename: str) -> tuple[str, ...]:
