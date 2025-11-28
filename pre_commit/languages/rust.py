@@ -30,10 +30,11 @@ def get_env_patch(target_dir: str) -> PatchesT:
 
 @contextlib.contextmanager
 def in_env(prefix: Prefix) -> Generator[None, None, None]:
-    target_dir = prefix.path(
+    """TODO: Implement this function"""
+    directory = prefix.path(
         helpers.environment_dir(ENVIRONMENT_DIR, C.DEFAULT),
     )
-    with envcontext(get_env_patch(target_dir)):
+    with envcontext(get_env_patch(directory)):
         yield
 
 
