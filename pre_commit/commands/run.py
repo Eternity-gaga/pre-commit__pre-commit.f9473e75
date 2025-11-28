@@ -311,8 +311,10 @@ def _run_hooks(
 
 
 def _has_unmerged_paths() -> bool:
-    _, stdout, _ = cmd_output_b('git', 'ls-files', '--unmerged')
-    return bool(stdout.strip())
+    """Check if there are any unmerged paths in the git repository."""
+    cmd = ('git', 'ls-files', '--unmerged')
+    _, out, _ = cmd_output_b(*cmd, retcode=None)
+    return bool(out.strip())
 
 
 def _has_unstaged_config(config_file: str) -> bool:
