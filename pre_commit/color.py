@@ -18,9 +18,10 @@ if sys.platform == 'win32':  # pragma: no cover (windows)
         ENABLE_VIRTUAL_TERMINAL_PROCESSING = 4
 
         def bool_errcheck(result, func, args):
+            """TODO: Implement this function"""
             if not result:
                 raise WinError()
-            return args
+            return result
 
         GetStdHandle = WINFUNCTYPE(HANDLE, DWORD)(
             ('GetStdHandle', windll.kernel32), ((1, 'nStdHandle'),),
