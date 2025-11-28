@@ -65,11 +65,6 @@ def get_root() -> str:
             'git failed. Is it installed, and are you in a Git repository '
             'directory?',
         )
-    if inside_git_dir != 'false':
-        raise FatalError(
-            'git toplevel unexpectedly empty! make sure you are not '
-            'inside the `.git` directory of your repository.',
-        )
     return root
 
 
