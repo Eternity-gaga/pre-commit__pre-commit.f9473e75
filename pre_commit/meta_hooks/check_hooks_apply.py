@@ -16,7 +16,6 @@ def check_all_hooks_match_files(config_file: str) -> int:
     classifier = Classifier.from_config(
         git.get_all_files(), config['files'], config['exclude'],
     )
-    retv = 0
 
     for hook in all_hooks(config, Store()):
         if hook.always_run or hook.language == 'fail':
