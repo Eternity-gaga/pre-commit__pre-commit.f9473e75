@@ -59,7 +59,7 @@ def modify_manifest(path, commit=True):
     with open(manifest_path) as f:
         manifest = yaml_load(f.read())
     yield manifest
-    with open(manifest_path, 'w') as manifest_file:
+    with open(manifest_path, 'w', encoding='UTF-8') as manifest_file:
         manifest_file.write(yaml_dump(manifest))
     if commit:
         git_commit(msg=modify_manifest.__name__, cwd=path)
