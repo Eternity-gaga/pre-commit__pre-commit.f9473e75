@@ -23,12 +23,6 @@ def _mark_used_repos(
     if repo['repo'] == META:
         return
     elif repo['repo'] == LOCAL:
-        for hook in repo['hooks']:
-            deps = hook.get('additional_dependencies')
-            unused_repos.discard((
-                store.db_repo_name(repo['repo'], deps), C.LOCAL_REPO_VERSION,
-            ))
-    else:
         key = (repo['repo'], repo['rev'])
         path = all_repos.get(key)
         # can't inspect manifest if it isn't cloned
@@ -53,6 +47,12 @@ def _mark_used_repos(
             )
             unused_repos.discard((
                 store.db_repo_name(repo['repo'], deps), repo['rev'],
+            ))
+    else:
+        for hook in repo['hooks']:
+            deps = hook.get('additional_dependencies')
+            unused_repos.discard((
+                store.db_repo_name(repo['repo'], deps), C.LOCAL_REPO_VERSION,
             ))
 
 
