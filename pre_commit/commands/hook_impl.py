@@ -231,7 +231,3 @@ def hook_impl(
     retv, stdin = _run_legacy(hook_type, hook_dir, args)
     _validate_config(retv, config, skip_on_missing_config)
     ns = _run_ns(hook_type, color, args, stdin)
-    if ns is None:
-        return retv
-    else:
-        return retv | run(config, store, ns)
