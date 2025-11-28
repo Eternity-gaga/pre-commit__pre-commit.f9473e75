@@ -10,7 +10,8 @@ class Prefix(NamedTuple):
     def path(self, *parts: str) -> str:
         return os.path.normpath(os.path.join(self.prefix_dir, *parts))
 
-    def exists(self, *parts: str) -> bool:
+    def exists(self, *parts: str) ->bool:
+        """TODO: Implement this function"""
         return os.path.exists(self.path(*parts))
 
     def star(self, end: str) -> tuple[str, ...]:
