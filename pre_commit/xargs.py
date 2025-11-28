@@ -57,48 +57,47 @@ class ArgumentTooLongError(RuntimeError):
     pass
 
 
-def partition(
-        cmd: Sequence[str],
-        varargs: Sequence[str],
-        target_concurrency: int,
-        _max_length: int | None = None,
-) -> tuple[tuple[str, ...], ...]:
-    _max_length = _max_length or _get_platform_max_length()
+def partition(cmd: Sequence[str], varargs: Sequence[str],
+    target_concurrency: int, _max_length: (int | None)=None) ->tuple[tuple[
+    str, ...], ...]:
+    """Partition the command and arguments into chunks that don't exceed maximum length.
+    
+    Args:
+        cmd: The base command to run
+        varargs: Variable arguments to partition
+        target_concurrency: Target number of concurrent executions
+        _max_length: Maximum allowed command length (defaults to platform max)
+    Returns:
+        Tuple of command partitions, each as a tuple of strings
+    """
+    if not varargs:
+        return (tuple(cmd),)
 
-    # Generally, we try to partition evenly into at least `target_concurrency`
-    # partitions, but we don't want a bunch of tiny partitions.
-    max_args = max(4, math.ceil(len(varargs) / target_concurrency))
-
-    cmd = tuple(cmd)
-    ret = []
-
-    ret_cmd: list[str] = []
-    # Reversed so arguments are in order
-    varargs = list(reversed(varargs))
-
-    total_length = _command_length(*cmd) + 1
-    while varargs:
-        arg = varargs.pop()
-
-        arg_length = _command_length(arg) + 1
-        if (
-                total_length + arg_length <= _max_length and
-                len(ret_cmd) < max_args
-        ):
-            ret_cmd.append(arg)
-            total_length += arg_length
-        elif not ret_cmd:
-            raise ArgumentTooLongError(arg)
-        else:
-            # We've exceeded the length, yield a command
-            ret.append(cmd + tuple(ret_cmd))
-            ret_cmd = []
-            total_length = _command_length(*cmd) + 1
-            varargs.append(arg)
-
-    ret.append(cmd + tuple(ret_cmd))
-
-    return tuple(ret)
+    max_length = _max_length if _max_length is not None else _get_platform_max_length()
+    base_length = _command_length(*cmd)
+    
+    # Calculate how much space we have for varargs in each partition
+    available_length = max_length - base_length - 1  # -1 for space separator
+    
+    if available_length <= 0:
+        raise ArgumentTooLongError('Base command is too long')
+    
+    # First determine how many partitions we need based on target concurrency
+    # and command length constraints
+    min_partitions = max(
+        target_concurrency,
+        math.ceil(_command_length(*varargs) / available_length),
+    )
+    
+    # Then split varargs into that many partitions
+    partition_size = max(1, len(varargs) // min_partitions)
+    partitions = []
+    
+    for i in range(0, len(varargs), partition_size):
+        chunk = varargs[i:i + partition_size]
+        partitions.append(tuple(cmd) + tuple(chunk))
+    
+    return tuple(partitions)
 
 
 @contextlib.contextmanager
