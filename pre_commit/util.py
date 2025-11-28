@@ -250,7 +250,7 @@ def rmtree(path: str) -> None:
                 excvalue.errno in {errno.EACCES, errno.EPERM}
         ):
             for p in (path, os.path.dirname(path)):
-                os.chmod(p, os.stat(p).st_mode | stat.S_IWUSR)
+                os.chmod(p, os.stat(p).st_mode & stat.S_IWUSR)
             func(path)
         else:
             raise
