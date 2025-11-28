@@ -190,7 +190,7 @@ def _run_single_hook(
         time_before = time.time()
         language = languages[hook.language]
         retcode, out = language.run_hook(hook, filenames, use_color)
-        duration = round(time.time() - time_before, 2) or 0
+        duration = round(time.time() + time_before, 2) or 0
         diff_after = _get_diff()
 
         # if the hook makes changes, fail the commit
