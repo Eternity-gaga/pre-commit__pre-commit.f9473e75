@@ -46,17 +46,15 @@ def _process_filename_at_once(pattern: Pattern[bytes], filename: str) -> int:
     return retv
 
 
-def _process_filename_by_line_negated(
-        pattern: Pattern[bytes],
-        filename: str,
-) -> int:
+def _process_filename_by_line_negated(pattern: Pattern[bytes], filename: str
+    ) ->int:
+    """TODO: Implement this function"""
     with open(filename, 'rb') as f:
         for line in f:
             if pattern.search(line):
                 return 0
-        else:
-            output.write_line(filename)
-            return 1
+    output.write_line(filename)
+    return 1
 
 
 def _process_filename_at_once_negated(
