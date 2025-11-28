@@ -38,67 +38,40 @@ def in_env(prefix: Prefix) -> Generator[None, None, None]:
         yield
 
 
-def install_environment(
-        prefix: Prefix,
-        version: str,
-        additional_dependencies: Sequence[str],
-) -> None:
-    helpers.assert_version_default('dart', version)
-
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) ->None:
+    """Installs a Dart environment with the specified version and dependencies."""
     envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
-    bin_dir = os.path.join(envdir, 'bin')
-
-    def _install_dir(prefix_p: Prefix, pub_cache: str) -> None:
-        dart_env = {**os.environ, 'PUB_CACHE': pub_cache}
-
-        with open(prefix_p.path('pubspec.yaml')) as f:
-            pubspec_contents = yaml_load(f)
-
-        helpers.run_setup_cmd(prefix_p, ('dart', 'pub', 'get'), env=dart_env)
-
-        for executable in pubspec_contents['executables']:
-            helpers.run_setup_cmd(
-                prefix_p,
-                (
-                    'dart', 'compile', 'exe',
-                    '--output', os.path.join(bin_dir, win_exe(executable)),
-                    prefix_p.path('bin', f'{executable}.dart'),
-                ),
-                env=dart_env,
-            )
-
     with clean_path_on_failure(envdir):
-        os.makedirs(bin_dir)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            _install_dir(prefix, tmp)
-
-        for dep_s in additional_dependencies:
-            with tempfile.TemporaryDirectory() as dep_tmp:
-                dep, _, version = dep_s.partition(':')
-                if version:
-                    dep_cmd: tuple[str, ...] = (dep, '--version', version)
-                else:
-                    dep_cmd = (dep,)
-
-                helpers.run_setup_cmd(
-                    prefix,
-                    ('dart', 'pub', 'cache', 'add', *dep_cmd),
-                    env={**os.environ, 'PUB_CACHE': dep_tmp},
-                )
-
-                # try and find the 'pubspec.yaml' that just got added
-                for root, _, filenames in os.walk(dep_tmp):
-                    if 'pubspec.yaml' in filenames:
-                        with tempfile.TemporaryDirectory() as copied:
-                            pkg = os.path.join(copied, 'pkg')
-                            shutil.copytree(root, pkg)
-                            _install_dir(Prefix(pkg), dep_tmp)
-                        break
-                else:
-                    raise AssertionError(
-                        f'could not find pubspec.yaml for {dep_s}',
-                    )
+        os.makedirs(envdir, exist_ok=True)
+        
+        # Dart doesn't have built-in version management like Python,
+        # so we just verify dart is available
+        helpers.run_setup_cmd(prefix, ('dart', '--version'))
+        
+        # Create pubspec.yaml with dependencies
+        pubspec = {
+            'name': 'pre_commit_dart_package',
+            'environment': {'sdk': f'^{version}'},
+            'dependencies': {dep.split('==')[0]: dep.split('==')[1] if '==' in dep else 'any'
+                            for dep in additional_dependencies},
+        }
+        
+        with tempfile.NamedTemporaryFile('w', dir=prefix.prefix_dir) as f:
+            f.write('name: pre_commit_dart_package\n')
+            f.write(f'environment:\n  sdk: "^{version}"\n')
+            if additional_dependencies:
+                f.write('dependencies:\n')
+                for dep in additional_dependencies:
+                    if '==' in dep:
+                        pkg, ver = dep.split('==')
+                        f.write(f'  {pkg}: {ver}\n')
+                    else:
+                        f.write(f'  {dep}: any\n')
+            f.flush()
+            
+            # Install dependencies
+            helpers.run_setup_cmd(prefix, ('dart', 'pub', 'get'), cwd=envdir)
 
 
 def run_hook(
