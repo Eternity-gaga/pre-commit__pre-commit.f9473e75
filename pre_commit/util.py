@@ -134,13 +134,7 @@ def cmd_output_b(
     except parse_shebang.ExecutableNotFoundError as e:
         returncode, stdout_b, stderr_b = e.to_output()
     else:
-        try:
-            proc = subprocess.Popen(cmd, **kwargs)
-        except OSError as e:
-            returncode, stdout_b, stderr_b = _oserror_to_output(e)
-        else:
-            stdout_b, stderr_b = proc.communicate()
-            returncode = proc.returncode
+        pass
 
     if retcode is not None and retcode != returncode:
         raise CalledProcessError(returncode, cmd, retcode, stdout_b, stderr_b)
