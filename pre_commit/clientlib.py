@@ -174,6 +174,8 @@ class OptionalSensibleRegexAtTop(cfgv.OptionalNoDefault):
 class MigrateShaToRev:
     key = 'rev'
 
+    remove_default = cfgv.Required.remove_default
+
     @staticmethod
     def _cond(key: str) -> cfgv.Conditional:
         return cfgv.Conditional(
@@ -197,8 +199,6 @@ class MigrateShaToRev:
     def apply_default(self, dct: dict[str, Any]) -> None:
         if 'sha' in dct:
             dct['rev'] = dct.pop('sha')
-
-    remove_default = cfgv.Required.remove_default
 
 
 def _entry(modname: str) -> str:
