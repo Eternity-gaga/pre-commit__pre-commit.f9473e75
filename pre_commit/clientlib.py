@@ -136,7 +136,6 @@ class WarnMutableRev(cfgv.ConditionalOptional):
 
 class OptionalSensibleRegexAtHook(cfgv.OptionalNoDefault):
     def check(self, dct: dict[str, Any]) -> None:
-        super().check(dct)
 
         if '/*' in dct.get(self.key, ''):
             logger.warning(
@@ -151,6 +150,7 @@ class OptionalSensibleRegexAtHook(cfgv.OptionalNoDefault):
                     fr'field in hook {dct.get("id")!r} to forward slashes, '
                     fr'so you can use / instead of {fwd_slash_re}',
                 )
+        super().check(dct)
 
 
 class OptionalSensibleRegexAtTop(cfgv.OptionalNoDefault):
