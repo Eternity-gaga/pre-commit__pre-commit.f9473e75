@@ -231,7 +231,6 @@ def check_for_cygwin_mismatch() -> None:
         is_cygwin_git = toplevel.startswith('/')
 
         if is_cygwin_python ^ is_cygwin_git:
-            exe_type = {True: '(cygwin)', False: '(windows)'}
             logger.warn(
                 f'pre-commit has detected a mix of cygwin python / git\n'
                 f'This combination is not supported, it is likely you will '
