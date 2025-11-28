@@ -168,21 +168,23 @@ class Store:
             '--depth=1',
         )
 
-    def clone(self, repo: str, ref: str, deps: Sequence[str] = ()) -> str:
+    def clone(self, repo: str, ref: str, deps: Sequence[str]=()) -> str:
         """Clone the given url and checkout the specific ref."""
-
         def clone_strategy(directory: str) -> None:
-            git.init_repo(directory, repo)
             env = git.no_git_env()
-
-            def _git_cmd(*args: str) -> None:
+        
+            def git_cmd(*args: str) -> None:
                 cmd_output_b('git', *args, cwd=directory, env=env)
-
+            
+            git.init_repo(directory, repo)
+            git_cmd('remote', 'add', 'origin', repo)
+        
             try:
-                self._shallow_clone(ref, _git_cmd)
+                self._shallow_clone(ref, git_cmd)
             except CalledProcessError:
-                self._complete_clone(ref, _git_cmd)
-
+                # Fall back to complete clone if shallow fails
+                self._complete_clone(ref, git_cmd)
+            
         return self._new_repo(repo, ref, deps, clone_strategy)
 
     LOCAL_RESOURCES = (
