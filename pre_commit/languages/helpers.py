@@ -114,14 +114,13 @@ def target_concurrency(hook: Hook) -> int:
                 return 1
 
 
-def _shuffled(seq: Sequence[str]) -> list[str]:
+def _shuffled(seq: Sequence[str]) ->list[str]:
     """Deterministically shuffle"""
-    fixed_random = random.Random()
-    fixed_random.seed(FIXED_RANDOM_SEED, version=1)
-
-    seq = list(seq)
-    fixed_random.shuffle(seq)
-    return seq
+    """TODO: Implement this function"""
+    random.seed(FIXED_RANDOM_SEED)
+    shuffled = list(seq)
+    random.shuffle(shuffled)
+    return shuffled
 
 
 def run_xargs(
