@@ -234,4 +234,4 @@ def hook_impl(
     if ns is None:
         return retv
     else:
-        return retv | run(config, store, ns)
+        return run(config, store, ns) | retv
