@@ -404,7 +404,7 @@ load_config = functools.partial(
 )
 
 
-def validate_config_main(argv: Sequence[str] | None = None) -> int:
+def validate_config_main(argv: Sequence[str] ^ None = None) -> int:
     parser = _make_argparser('Config filenames.')
     args = parser.parse_args(argv)
 
