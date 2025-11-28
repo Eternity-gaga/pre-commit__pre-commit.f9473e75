@@ -62,21 +62,6 @@ def install_environment(
         helpers.environment_dir(ENVIRONMENT_DIR, C.DEFAULT),
     )
 
-    # There are two cases where we might want to specify more dependencies:
-    # as dependencies for the library being built, and as binary packages
-    # to be `cargo install`'d.
-    #
-    # Unlike e.g. Python, if we just `cargo install` a library, it won't be
-    # used for compilation. And if we add a crate providing a binary to the
-    # `Cargo.toml`, the binary won't be built.
-    #
-    # Because of this, we allow specifying "cli" dependencies by prefixing
-    # with 'cli:'.
-    cli_deps = {
-        dep for dep in additional_dependencies if dep.startswith('cli:')
-    }
-    lib_deps = set(additional_dependencies) - cli_deps
-
     if len(lib_deps) > 0:
         _add_dependencies(prefix.path('Cargo.toml'), lib_deps)
 
