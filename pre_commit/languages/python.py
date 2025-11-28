@@ -186,22 +186,29 @@ def healthy(prefix: Prefix, language_version: str) -> bool:
     )
 
 
-def install_environment(
-        prefix: Prefix,
-        version: str,
-        additional_dependencies: Sequence[str],
-) -> None:
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) -> None:
     envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
-    venv_cmd = [sys.executable, '-mvirtualenv', envdir]
-    python = norm_version(version)
-    if python is not None:
-        venv_cmd.extend(('-p', python))
-    install_cmd = ('python', '-mpip', 'install', '.', *additional_dependencies)
+    python = norm_version(version) or sys.executable
 
     with clean_path_on_failure(envdir):
-        cmd_output_b(*venv_cmd, cwd='/')
-        with in_env(prefix, version):
-            helpers.run_setup_cmd(prefix, install_cmd)
+        cmd_output_b(
+            python, '-m', 'virtualenv',
+            '--no-download',
+            '--no-periodic-update',
+            envdir,
+            cwd=prefix.prefix_dir,
+        )
+
+        if additional_dependencies:
+            cmd = (
+                prefix.path(bin_dir(envdir), 'python'),
+                '-m',
+                'pip',
+                'install',
+                *additional_dependencies,
+            )
+            cmd_output_b(*cmd, cwd=prefix.prefix_dir)
 
 
 def run_hook(
