@@ -54,10 +54,6 @@ def _get_docker_path(path: str) -> str:
     for mount in container['Mounts']:
         src_path = mount['Source']
         to_path = mount['Destination']
-        if os.path.commonpath((path, to_path)) == to_path:
-            # So there is something in common,
-            # and we can proceed remapping it
-            return path.replace(to_path, src_path)
     # we're in Docker, but the path is not mounted, cannot really do anything,
     # so fall back to original path
     return path
