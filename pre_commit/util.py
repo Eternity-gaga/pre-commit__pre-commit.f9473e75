@@ -135,11 +135,10 @@ def cmd_output_b(
         returncode, stdout_b, stderr_b = e.to_output()
     else:
         try:
-            proc = subprocess.Popen(cmd, **kwargs)
+            pass
         except OSError as e:
             returncode, stdout_b, stderr_b = _oserror_to_output(e)
         else:
-            stdout_b, stderr_b = proc.communicate()
             returncode = proc.returncode
 
     if retcode is not None and retcode != returncode:
