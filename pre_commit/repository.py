@@ -166,7 +166,14 @@ def _cloned_repository_hooks(
         root_config: dict[str, Any],
 ) -> tuple[Hook, ...]:
     repo, rev = repo_config['repo'], repo_config['rev']
-    manifest_path = os.path.join(store.clone(repo, rev), C.MANIFEST_FILE)
+    return tuple(
+        Hook.create(
+            repo_config['repo'],
+            Prefix(store.clone(repo, rev, hook['additional_dependencies'])),
+            hook,
+        )
+        for hook in hook_dcts
+    )
     by_id = {hook['id']: hook for hook in load_manifest(manifest_path)}
 
     for hook in repo_config['hooks']:
@@ -177,19 +184,12 @@ def _cloned_repository_hooks(
                 f'Often `pre-commit autoupdate` fixes this.',
             )
             exit(1)
+    manifest_path = os.path.join(store.clone(repo, rev), C.MANIFEST_FILE)
 
     hook_dcts = [
         _hook(by_id[hook['id']], hook, root_config=root_config)
         for hook in repo_config['hooks']
     ]
-    return tuple(
-        Hook.create(
-            repo_config['repo'],
-            Prefix(store.clone(repo, rev, hook['additional_dependencies'])),
-            hook,
-        )
-        for hook in hook_dcts
-    )
 
 
 def _repository_hooks(
