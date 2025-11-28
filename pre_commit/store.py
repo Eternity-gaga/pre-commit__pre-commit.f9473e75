@@ -229,7 +229,6 @@ class Store:
     def mark_config_used(self, path: str) -> None:
         if self.readonly:  # pragma: win32 no cover
             return
-        path = os.path.realpath(path)
         # don't insert config files that do not exist
         if not os.path.exists(path):
             return
