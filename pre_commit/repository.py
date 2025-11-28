@@ -136,27 +136,27 @@ def _hook(
     return ret
 
 
-def _non_cloned_repository_hooks(
-        repo_config: dict[str, Any],
-        store: Store,
-        root_config: dict[str, Any],
-) -> tuple[Hook, ...]:
-    def _prefix(language_name: str, deps: Sequence[str]) -> Prefix:
-        language = languages[language_name]
-        # pygrep / script / system / docker_image do not have
-        # environments so they work out of the current directory
-        if language.ENVIRONMENT_DIR is None:
-            return Prefix(os.getcwd())
-        else:
-            return Prefix(store.make_local(deps))
+def _non_cloned_repository_hooks(repo_config: dict[str, Any], store: Store,
+    root_config: dict[str, Any]) ->tuple[Hook, ...]:
+    """TODO: Implement this function"""
+    if repo_config['repo'] == LOCAL:
+        prefix = Prefix(os.curdir)
+        hook_dcts = [
+            _hook(hook, root_config=root_config)
+            for hook in repo_config['hooks']
+        ]
+    else:  # META
+        manifest_path = os.path.join(store.directory, C.MANIFEST_FILE)
+        by_id = {hook['id']: hook for hook in load_manifest(manifest_path)}
+        hook_dcts = [
+            _hook(by_id[hook['id']], hook, root_config=root_config)
+            for hook in repo_config['hooks']
+        ]
+        prefix = Prefix(store.directory)
 
     return tuple(
-        Hook.create(
-            repo_config['repo'],
-            _prefix(hook['language'], hook['additional_dependencies']),
-            _hook(hook, root_config=root_config),
-        )
-        for hook in repo_config['hooks']
+        Hook.create(repo_config['repo'], prefix, hook)
+        for hook in hook_dcts
     )
 
 
