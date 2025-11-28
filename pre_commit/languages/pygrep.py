@@ -96,13 +96,6 @@ def run_hook(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=(
-            'grep-like finder using python regexes.  Unlike grep, this tool '
-            'returns nonzero when it finds a match and zero otherwise.  The '
-            'idea here being that matches are "problems".'
-        ),
-    )
     parser.add_argument('-i', '--ignore-case', action='store_true')
     parser.add_argument('--multiline', action='store_true')
     parser.add_argument('--negate', action='store_true')
@@ -113,8 +106,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     flags = re.IGNORECASE if args.ignore_case else 0
     if args.multiline:
         flags |= re.MULTILINE | re.DOTALL
-
-    pattern = re.compile(args.pattern.encode(), flags)
 
     retv = 0
     process_fn = FNS[Choice(multiline=args.multiline, negate=args.negate)]
