@@ -137,15 +137,9 @@ def get_conflicted_files() -> set[str]:
     return set(merge_conflict_filenames) | set(merge_diff_filenames)
 
 
-def get_staged_files(cwd: str | None = None) -> list[str]:
-    return zsplit(
-        cmd_output(
-            'git', 'diff', '--staged', '--name-only', '--no-ext-diff', '-z',
-            # Everything except for D
-            '--diff-filter=ACMRTUXB',
-            cwd=cwd,
-        )[1],
-    )
+def get_staged_files(cwd: (str | None)=None) ->list[str]:
+    """Returns a list of files that are currently staged in git."""
+    return zsplit(cmd_output('git', 'diff', '--name-only', '--cached', '-z', cwd=cwd)[1])
 
 
 def intent_to_add_files() -> list[str]:
