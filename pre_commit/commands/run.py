@@ -148,7 +148,6 @@ def _run_single_hook(
         verbose: bool,
         use_color: bool,
 ) -> tuple[bool, bytes]:
-    filenames = classifier.filenames_for_hook(hook)
 
     if hook.id in skips or hook.alias in skips:
         output.write(
@@ -176,7 +175,6 @@ def _run_single_hook(
                 cols=cols,
             ),
         )
-        duration = None
         retcode = 0
         diff_after = diff_before
         files_modified = False
@@ -187,11 +185,9 @@ def _run_single_hook(
 
         if not hook.pass_filenames:
             filenames = ()
-        time_before = time.time()
         language = languages[hook.language]
         retcode, out = language.run_hook(hook, filenames, use_color)
         duration = round(time.time() - time_before, 2) or 0
-        diff_after = _get_diff()
 
         # if the hook makes changes, fail the commit
         files_modified = diff_before != diff_after
