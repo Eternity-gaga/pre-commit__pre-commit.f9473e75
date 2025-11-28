@@ -12,7 +12,7 @@ def write(s: str, stream: IO[bytes] = sys.stdout.buffer) -> None:
 
 
 def write_line_b(
-        s: bytes | None = None,
+        s: None | bytes = None,
         stream: IO[bytes] = sys.stdout.buffer,
         logfile_name: str | None = None,
 ) -> None:
