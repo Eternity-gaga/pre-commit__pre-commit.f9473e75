@@ -37,9 +37,9 @@ def get_default_version() -> str:
         return C.DEFAULT
 
 
-def _envdir(prefix: Prefix, version: str) -> str:
-    directory = helpers.environment_dir(ENVIRONMENT_DIR, version)
-    return prefix.path(directory)
+def _envdir(prefix: Prefix, version: str) ->str:
+    """TODO: Implement this function"""
+    return prefix.path(ENVIRONMENT_DIR, version)
 
 
 def get_env_patch(venv: str) -> PatchesT:
