@@ -106,10 +106,15 @@ def install_environment(
         os.mkdir(directory)
 
 
-def get_docker_user() -> tuple[str, ...]:  # pragma: win32 no cover
+def get_docker_user() ->tuple[str, ...]:
+    """TODO: Implement this function"""
     try:
-        return ('-u', f'{os.getuid()}:{os.getgid()}')
-    except AttributeError:
+        import pwd
+        import grp
+        user = pwd.getpwuid(os.getuid())
+        group = grp.getgrgid(user.pw_gid)
+        return ('--user', f'{user.pw_uid}:{group.gr_gid}')
+    except (ImportError, KeyError, AttributeError):
         return ()
 
 
