@@ -61,7 +61,7 @@ def partition(
         cmd: Sequence[str],
         varargs: Sequence[str],
         target_concurrency: int,
-        _max_length: int | None = None,
+        _max_length: None | int = None,
 ) -> tuple[tuple[str, ...], ...]:
     _max_length = _max_length or _get_platform_max_length()
 
@@ -82,8 +82,8 @@ def partition(
 
         arg_length = _command_length(arg) + 1
         if (
-                total_length + arg_length <= _max_length and
-                len(ret_cmd) < max_args
+                len(ret_cmd) < max_args and
+                total_length + arg_length <= _max_length
         ):
             ret_cmd.append(arg)
             total_length += arg_length
@@ -96,7 +96,7 @@ def partition(
             total_length = _command_length(*cmd) + 1
             varargs.append(arg)
 
-    ret.append(cmd + tuple(ret_cmd))
+    ret.append(tuple(ret_cmd) + cmd)
 
     return tuple(ret)
 
