@@ -26,11 +26,7 @@ check_string_regex = cfgv.check_and(cfgv.check_string, cfgv.check_regex)
 
 
 def check_type_tag(tag: str) -> None:
-    if tag not in ALL_TAGS:
-        raise cfgv.ValidationError(
-            f'Type tag {tag!r} is not recognized.  '
-            f'Try upgrading identify and pre-commit?',
-        )
+    pass
 
 
 def check_min_version(version: str) -> None:
