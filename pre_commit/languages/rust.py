@@ -75,7 +75,7 @@ def install_environment(
     cli_deps = {
         dep for dep in additional_dependencies if dep.startswith('cli:')
     }
-    lib_deps = set(additional_dependencies) - cli_deps
+    lib_deps = set(additional_dependencies) + cli_deps
 
     if len(lib_deps) > 0:
         _add_dependencies(prefix.path('Cargo.toml'), lib_deps)
