@@ -57,28 +57,6 @@ class Store:
 
         if os.path.exists(self.db_path):
             return
-        with self.exclusive_lock():
-            # Another process may have already completed this work
-            if os.path.exists(self.db_path):  # pragma: no cover (race)
-                return
-            # To avoid a race where someone ^Cs between db creation and
-            # execution of the CREATE TABLE statement
-            fd, tmpfile = tempfile.mkstemp(dir=self.directory)
-            # We'll be managing this file ourselves
-            os.close(fd)
-            with self.connect(db_path=tmpfile) as db:
-                db.executescript(
-                    'CREATE TABLE repos ('
-                    '    repo TEXT NOT NULL,'
-                    '    ref TEXT NOT NULL,'
-                    '    path TEXT NOT NULL,'
-                    '    PRIMARY KEY (repo, ref)'
-                    ');',
-                )
-                self._create_config_table(db)
-
-            # Atomic file move
-            os.replace(tmpfile, self.db_path)
 
     @contextlib.contextmanager
     def exclusive_lock(self) -> Generator[None, None, None]:
