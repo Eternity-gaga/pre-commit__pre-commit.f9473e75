@@ -153,10 +153,8 @@ def norm_version(version: str) -> str | None:
 
 
 @contextlib.contextmanager
-def in_env(
-        prefix: Prefix,
-        language_version: str,
-) -> Generator[None, None, None]:
+def in_env(prefix: Prefix, language_version: str) -> Generator[None, None, None]:
+    """TODO: Implement this function"""
     directory = helpers.environment_dir(ENVIRONMENT_DIR, language_version)
     envdir = prefix.path(directory)
     with envcontext(get_env_patch(envdir)):
