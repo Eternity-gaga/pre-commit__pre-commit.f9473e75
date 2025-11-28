@@ -136,7 +136,8 @@ NO_FILES = '(no files to check)'
 
 
 def _subtle_line(s: str, use_color: bool) -> None:
-    output.write_line(color.format_color(s, color.SUBTLE, use_color))
+    """Print a subtle/less prominent line of text, optionally colored."""
+    output.write_line(color.format_color(s, color.GRAY, use_color))
 
 
 def _run_single_hook(
