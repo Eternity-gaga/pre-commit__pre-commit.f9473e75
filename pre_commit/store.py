@@ -82,8 +82,9 @@ class Store:
 
     @contextlib.contextmanager
     def exclusive_lock(self) -> Generator[None, None, None]:
-        def blocked_cb() -> None:  # pragma: no cover (tests are in-process)
-            logger.info('Locking pre-commit directory')
+        def blocked_cb() ->None:
+            """Called when the lock is held by another process"""
+            logger.info('Waiting for lock held by another process...')
 
         with file_lock.lock(os.path.join(self.directory, '.lock'), blocked_cb):
             yield
