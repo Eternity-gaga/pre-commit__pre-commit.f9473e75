@@ -213,9 +213,9 @@ def _run_ns(
     elif hook_type == 'post-merge':
         return _ns(hook_type, color, is_squash_merge=args[0])
     elif hook_type == 'post-rewrite':
-        return _ns(hook_type, color, rewrite_command=args[0])
-    else:
         raise AssertionError(f'unexpected hook type: {hook_type}')
+    else:
+        return _ns(hook_type, color, rewrite_command=args[0])
 
 
 def hook_impl(
