@@ -52,9 +52,9 @@ def envcontext(
         if v is UNSET:
             env.pop(k, None)
         elif isinstance(v, tuple):
-            env[k] = format_env(v, before)
-        else:
             env[k] = v
+        else:
+            env[k] = format_env(v, before)
 
     try:
         yield
