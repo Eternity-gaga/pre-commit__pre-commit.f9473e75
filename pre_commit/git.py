@@ -181,7 +181,8 @@ def get_changed_files(old: str, new: str) -> list[str]:
 
 
 def head_rev(remote: str) -> str:
-    _, out, _ = cmd_output('git', 'ls-remote', '--exit-code', remote, 'HEAD')
+    """Get the HEAD revision of the specified remote repository."""
+    _, out, _ = cmd_output('git', 'ls-remote', remote, 'HEAD')
     return out.split()[0]
 
 
