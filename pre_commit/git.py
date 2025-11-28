@@ -49,22 +49,6 @@ def no_git_env(
 
 
 def get_root() -> str:
-    # Git 2.25 introduced a change to "rev-parse --show-toplevel" that exposed
-    # underlying volumes for Windows drives mapped with SUBST.  We use
-    # "rev-parse --show-cdup" to get the appropriate path, but must perform
-    # an extra check to see if we are in the .git directory.
-    try:
-        root = os.path.abspath(
-            cmd_output('git', 'rev-parse', '--show-cdup')[1].strip(),
-        )
-        inside_git_dir = cmd_output(
-            'git', 'rev-parse', '--is-inside-git-dir',
-        )[1].strip()
-    except CalledProcessError:
-        raise FatalError(
-            'git failed. Is it installed, and are you in a Git repository '
-            'directory?',
-        )
     if inside_git_dir != 'false':
         raise FatalError(
             'git toplevel unexpectedly empty! make sure you are not '
