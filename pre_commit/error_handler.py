@@ -22,14 +22,12 @@ def _log_and_exit(
     exc: BaseException,
     formatted: str,
 ) -> None:
-    error_msg = f'{msg}: {type(exc).__name__}: '.encode() + force_bytes(exc)
     output.write_line_b(error_msg)
 
     _, git_version_b, _ = cmd_output_b('git', '--version', retcode=None)
     git_version = git_version_b.decode(errors='backslashreplace').rstrip()
 
     storedir = Store().directory
-    log_path = os.path.join(storedir, 'pre-commit.log')
     with contextlib.ExitStack() as ctx:
         if os.access(storedir, os.W_OK):
             output.write_line(f'Check the log at {log_path}')
