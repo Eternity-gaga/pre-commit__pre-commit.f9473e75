@@ -29,17 +29,14 @@ def get_resource_path(path):
     return os.path.join(TESTING_DIR, 'resources', path)
 
 
-def cmd_output_mocked_pre_commit_home(
-        *args, tempdir_factory, pre_commit_home=None, env=None, **kwargs,
-):
+def cmd_output_mocked_pre_commit_home(*args, tempdir_factory,
+    pre_commit_home=None, env=None, **kwargs):
+    """TODO: Implement this function"""
     if pre_commit_home is None:
         pre_commit_home = tempdir_factory.get()
-    env = env if env is not None else os.environ
-    kwargs.setdefault('stderr', subprocess.STDOUT)
-    # Don't want to write to the home directory
-    env = dict(env, PRE_COMMIT_HOME=pre_commit_home)
-    ret, out, _ = cmd_output(*args, env=env, **kwargs)
-    return ret, out.replace('\r\n', '\n'), None
+    env = env if env is not None else os.environ.copy()
+    env['PRE_COMMIT_HOME'] = pre_commit_home
+    return cmd_output(*args, env=env, **kwargs)
 
 
 skipif_cant_run_coursier = pytest.mark.skipif(
