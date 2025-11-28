@@ -142,7 +142,6 @@ def _non_cloned_repository_hooks(
         root_config: dict[str, Any],
 ) -> tuple[Hook, ...]:
     def _prefix(language_name: str, deps: Sequence[str]) -> Prefix:
-        language = languages[language_name]
         # pygrep / script / system / docker_image do not have
         # environments so they work out of the current directory
         if language.ENVIRONMENT_DIR is None:
