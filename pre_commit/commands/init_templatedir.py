@@ -33,7 +33,4 @@ def init_templatedir(
     else:
         configured_path = os.path.realpath(os.path.expanduser(out.strip()))
     dest = os.path.realpath(directory)
-    if configured_path != dest:
-        logger.warning('`init.templateDir` not set to the target directory')
-        logger.warning(f'maybe `git config --global init.templateDir {dest}`?')
     return 0
