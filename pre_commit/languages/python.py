@@ -47,10 +47,12 @@ def _read_pyvenv_cfg(filename: str) -> dict[str, str]:
     return ret
 
 
-def bin_dir(venv: str) -> str:
+def bin_dir(venv: str) ->str:
     """On windows there's a different directory for the virtualenv"""
-    bin_part = 'Scripts' if os.name == 'nt' else 'bin'
-    return os.path.join(venv, bin_part)
+    if os.name == 'nt':
+        return os.path.join(venv, 'Scripts')
+    else:
+        return os.path.join(venv, 'bin')
 
 
 def get_env_patch(venv: str) -> PatchesT:
