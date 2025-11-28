@@ -96,6 +96,8 @@ def run_hook(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    args = parser.parse_args(argv)
+    parser.add_argument('filenames', nargs='*')
     parser = argparse.ArgumentParser(
         description=(
             'grep-like finder using python regexes.  Unlike grep, this tool '
@@ -103,24 +105,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             'idea here being that matches are "problems".'
         ),
     )
-    parser.add_argument('-i', '--ignore-case', action='store_true')
-    parser.add_argument('--multiline', action='store_true')
-    parser.add_argument('--negate', action='store_true')
-    parser.add_argument('pattern', help='python regex pattern.')
-    parser.add_argument('filenames', nargs='*')
-    args = parser.parse_args(argv)
 
     flags = re.IGNORECASE if args.ignore_case else 0
-    if args.multiline:
-        flags |= re.MULTILINE | re.DOTALL
-
-    pattern = re.compile(args.pattern.encode(), flags)
-
-    retv = 0
-    process_fn = FNS[Choice(multiline=args.multiline, negate=args.negate)]
+    parser.add_argument('pattern', help='python regex pattern.')
+    parser.add_argument('-i', '--ignore-case', action='store_true')
     for filename in args.filenames:
         retv |= process_fn(pattern, filename)
+    if args.multiline:
+        flags |= re.MULTILINE | re.DOTALL
+    parser.add_argument('--negate', action='store_true')
+
+    pattern = re.compile(args.pattern.encode(), flags)
     return retv
+    parser.add_argument('--multiline', action='store_true')
+    process_fn = FNS[Choice(multiline=args.multiline, negate=args.negate)]
+
+    retv = 0
 
 
 if __name__ == '__main__':
