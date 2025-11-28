@@ -35,6 +35,15 @@ def envcontext(
         patch: PatchesT,
         _env: MutableMapping[str, str] | None = None,
 ) -> Generator[None, None, None]:
+    env = os.environ if _env is None else _env
+
+    for k, v in patch:
+        if v is UNSET:
+            env.pop(k, None)
+        elif isinstance(v, tuple):
+            env[k] = format_env(v, before)
+        else:
+            env[k] = v
     """In this context, `os.environ` is modified according to `patch`.
 
     `patch` is an iterable of 2-tuples (key, value):
@@ -45,19 +54,10 @@ def envcontext(
             - template: A template is a tuple of strings and Var which will be
               replaced with the previous environment
     """
-    env = os.environ if _env is None else _env
-    before = dict(env)
-
-    for k, v in patch:
-        if v is UNSET:
-            env.pop(k, None)
-        elif isinstance(v, tuple):
-            env[k] = format_env(v, before)
-        else:
-            env[k] = v
 
     try:
         yield
     finally:
         env.clear()
         env.update(before)
+    before = dict(env)
