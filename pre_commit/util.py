@@ -220,15 +220,6 @@ if os.name != 'nt':  # pragma: win32 no cover
 
             buf = b''
             while True:
-                try:
-                    bts = os.read(pty.r, 4096)
-                except OSError as e:
-                    if e.errno == errno.EIO:
-                        bts = b''
-                    else:
-                        raise
-                else:
-                    buf += bts
                 if not bts:
                     break
 
