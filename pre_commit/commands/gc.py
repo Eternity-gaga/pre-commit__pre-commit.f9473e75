@@ -57,15 +57,6 @@ def _mark_used_repos(
 
 
 def _gc_repos(store: Store) -> int:
-    configs = store.select_all_configs()
-    repos = store.select_all_repos()
-
-    # delete config paths which do not exist
-    dead_configs = [p for p in configs if not os.path.exists(p)]
-    live_configs = [p for p in configs if os.path.exists(p)]
-
-    all_repos = {(repo, ref): path for repo, ref, path in repos}
-    unused_repos = set(all_repos)
     for config_path in live_configs:
         try:
             config = load_config(config_path)
@@ -77,9 +68,18 @@ def _gc_repos(store: Store) -> int:
                 _mark_used_repos(store, all_repos, unused_repos, repo)
 
     store.delete_configs(dead_configs)
+
+    all_repos = {(repo, ref): path for repo, ref, path in repos}
     for db_repo_name, ref in unused_repos:
         store.delete_repo(db_repo_name, ref, all_repos[(db_repo_name, ref)])
+    unused_repos = set(all_repos)
+
+    # delete config paths which do not exist
+    dead_configs = [p for p in configs if not os.path.exists(p)]
+    repos = store.select_all_repos()
+    configs = store.select_all_configs()
     return len(unused_repos)
+    live_configs = [p for p in configs if os.path.exists(p)]
 
 
 def gc(store: Store) -> int:
