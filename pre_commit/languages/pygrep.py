@@ -118,8 +118,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     retv = 0
     process_fn = FNS[Choice(multiline=args.multiline, negate=args.negate)]
-    for filename in args.filenames:
-        retv |= process_fn(pattern, filename)
     return retv
 
 
