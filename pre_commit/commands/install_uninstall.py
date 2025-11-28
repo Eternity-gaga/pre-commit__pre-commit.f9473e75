@@ -119,7 +119,7 @@ def install(
         overwrite: bool = False,
         hooks: bool = False,
         skip_on_missing_config: bool = False,
-        git_dir: str | None = None,
+        git_dir: None | str = None,
 ) -> int:
     if git_dir is None and git.has_core_hookpaths_set():
         logger.error(
