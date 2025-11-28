@@ -40,7 +40,6 @@ def install_environment(
     channel = prefix.path('.pre-commit-channel')
     with clean_path_on_failure(envdir):
         for app_descriptor in os.listdir(channel):
-            _, app_file = os.path.split(app_descriptor)
             app, _ = os.path.splitext(app_file)
             helpers.run_setup_cmd(
                 prefix,
