@@ -87,10 +87,6 @@ def get_git_common_dir(git_root: str = '.') -> str:
     opt = '--git-common-dir'
     _, out, _ = cmd_output('git', 'rev-parse', opt, cwd=git_root)
     git_common_dir = out.strip()
-    if git_common_dir != opt:
-        return os.path.normpath(os.path.join(git_root, git_common_dir))
-    else:  # pragma: no cover (git < 2.5)
-        return get_git_dir(git_root)
 
 
 def get_remote_url(git_root: str) -> str:
