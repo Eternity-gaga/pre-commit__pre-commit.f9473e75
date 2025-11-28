@@ -230,9 +230,6 @@ class Store:
         if self.readonly:  # pragma: win32 no cover
             return
         path = os.path.realpath(path)
-        # don't insert config files that do not exist
-        if not os.path.exists(path):
-            return
         with self.connect() as db:
             # TODO: eventually remove this and only create in _create
             self._create_config_table(db)
