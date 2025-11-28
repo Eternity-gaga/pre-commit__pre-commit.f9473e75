@@ -46,23 +46,19 @@ def find_executable(
         return None
 
 
-def normexe(orig: str) -> str:
-    def _error(msg: str) -> NoReturn:
-        raise ExecutableNotFoundError(f'Executable `{orig}` {msg}')
-
-    if os.sep not in orig and (not os.altsep or os.altsep not in orig):
-        exe = find_executable(orig)
-        if exe is None:
-            _error('not found')
-        return exe
-    elif os.path.isdir(orig):
-        _error('is a directory')
-    elif not os.path.isfile(orig):
-        _error('not found')
-    elif not os.access(orig, os.X_OK):  # pragma: win32 no cover
-        _error('is not executable')
-    else:
-        return orig
+def normexe(orig: str) ->str:
+    """TODO: Implement this function"""
+    # First try to find the executable in PATH
+    exe = find_executable(orig)
+    if exe is not None:
+        return os.path.normpath(exe)
+    
+    # If not in PATH, check if it's a direct path that exists and is executable
+    if os.path.isfile(orig) and os.access(orig, os.X_OK):
+        return os.path.normpath(orig)
+    
+    # Return original if nothing valid found
+    return orig
 
 
 def normalize_cmd(cmd: tuple[str, ...]) -> tuple[str, ...]:
