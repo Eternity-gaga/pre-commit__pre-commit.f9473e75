@@ -46,29 +46,6 @@ class RevInfo(NamedTuple):
                 *git_cmd, 'describe',
                 'FETCH_HEAD', '--tags', '--exact',
             )
-
-        with tmpdir() as tmp:
-            git.init_repo(tmp, self.repo)
-            cmd_output_b(
-                *git_cmd, 'fetch', 'origin', 'HEAD', '--tags',
-                cwd=tmp,
-            )
-
-            try:
-                rev = cmd_output(*tag_cmd, cwd=tmp)[1].strip()
-            except CalledProcessError:
-                cmd = (*git_cmd, 'rev-parse', 'FETCH_HEAD')
-                rev = cmd_output(*cmd, cwd=tmp)[1].strip()
-            else:
-                if tags_only:
-                    rev = git.get_best_candidate_tag(rev, tmp)
-
-            frozen = None
-            if freeze:
-                exact_rev_cmd = (*git_cmd, 'rev-parse', rev)
-                exact = cmd_output(*exact_rev_cmd, cwd=tmp)[1].strip()
-                if exact != rev:
-                    rev, frozen = exact, rev
         return self._replace(rev=rev, frozen=frozen)
 
 
