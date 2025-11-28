@@ -249,9 +249,11 @@ class Store:
             rows = [(path,) for path in configs]
             db.executemany('DELETE FROM configs WHERE path = ?', rows)
 
-    def select_all_repos(self) -> list[tuple[str, str, str]]:
+    def select_all_repos(self) ->list[tuple[str, str, str]]:
+        """TODO: Implement this function"""
         with self.connect() as db:
-            return db.execute('SELECT repo, ref, path from repos').fetchall()
+            rows = db.execute('SELECT repo, ref, path FROM repos').fetchall()
+            return rows
 
     def delete_repo(self, db_repo_name: str, ref: str, path: str) -> None:
         with self.connect() as db:
