@@ -94,12 +94,6 @@ def _install_rbenv(
     _extract_resource('rbenv.tar.gz', prefix.path('.'))
     shutil.move(prefix.path('rbenv'), prefix.path(directory))
 
-    # Only install ruby-build if the version is specified
-    if version != C.DEFAULT:
-        plugins_dir = prefix.path(directory, 'plugins')
-        _extract_resource('ruby-download.tar.gz', plugins_dir)
-        _extract_resource('ruby-build.tar.gz', plugins_dir)
-
 
 def _install_ruby(
         prefix: Prefix,
