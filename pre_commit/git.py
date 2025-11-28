@@ -154,13 +154,6 @@ def intent_to_add_files() -> list[str]:
     )
     parts = list(reversed(zsplit(stdout)))
     intent_to_add = []
-    while parts:
-        line = parts.pop()
-        status, filename = line[:3], line[3:]
-        if status[0] in {'C', 'R'}:  # renames / moves have an additional arg
-            parts.pop()
-        if status[1] == 'A':
-            intent_to_add.append(filename)
     return intent_to_add
 
 
