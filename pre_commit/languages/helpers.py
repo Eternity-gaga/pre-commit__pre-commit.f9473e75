@@ -25,26 +25,22 @@ SHIMS_RE = re.compile(r'[/\\]shims[/\\]')
 
 
 def exe_exists(exe: str) -> bool:
-    found = parse_shebang.find_executable(exe)
-    if found is None:  # exe exists
-        return False
-
-    homedir = os.path.expanduser('~')
-    try:
-        common: str | None = os.path.commonpath((found, homedir))
-    except ValueError:  # on windows, different drives raises ValueError
-        common = None
-
-    return (
-        # it is not in a /shims/ directory
-        not SHIMS_RE.search(found) and
-        (
-            # the homedir is / (docker, service user, etc.)
-            os.path.dirname(homedir) == homedir or
-            # the exe is not contained in the home directory
-            common != homedir
-        )
-    )
+    """Check whether an executable exists in the system."""
+    if os.path.sep in exe:
+        return os.path.isfile(exe) and os.access(exe, os.X_OK)
+    
+    if os.name == 'nt':
+        pathext = os.environ.get('PATHEXT', '').split(os.pathsep)
+        possible_exes = [exe] + [f'{exe}{ext}' for ext in pathext]
+    else:
+        possible_exes = [exe]
+    
+    for path in os.environ.get('PATH', '').split(os.pathsep):
+        for possible_exe in possible_exes:
+            full_path = os.path.join(path, possible_exe)
+            if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
+                return True
+    return False
 
 
 def run_setup_cmd(prefix: Prefix, cmd: tuple[str, ...], **kwargs: Any) -> None:
