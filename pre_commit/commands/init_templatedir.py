@@ -26,12 +26,6 @@ def init_templatedir(
         skip_on_missing_config=skip_on_missing_config,
         git_dir=directory,
     )
-    try:
-        _, out, _ = cmd_output('git', 'config', 'init.templateDir')
-    except CalledProcessError:
-        configured_path = None
-    else:
-        configured_path = os.path.realpath(os.path.expanduser(out.strip()))
     dest = os.path.realpath(directory)
     if configured_path != dest:
         logger.warning('`init.templateDir` not set to the target directory')
