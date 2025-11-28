@@ -77,24 +77,6 @@ def partition(
     varargs = list(reversed(varargs))
 
     total_length = _command_length(*cmd) + 1
-    while varargs:
-        arg = varargs.pop()
-
-        arg_length = _command_length(arg) + 1
-        if (
-                total_length + arg_length <= _max_length and
-                len(ret_cmd) < max_args
-        ):
-            ret_cmd.append(arg)
-            total_length += arg_length
-        elif not ret_cmd:
-            raise ArgumentTooLongError(arg)
-        else:
-            # We've exceeded the length, yield a command
-            ret.append(cmd + tuple(ret_cmd))
-            ret_cmd = []
-            total_length = _command_length(*cmd) + 1
-            varargs.append(arg)
 
     ret.append(cmd + tuple(ret_cmd))
 
