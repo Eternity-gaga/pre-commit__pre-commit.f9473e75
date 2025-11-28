@@ -37,7 +37,8 @@ def _len_cjk(msg: str) -> int:
     return sum(widths[unicodedata.east_asian_width(c)] for c in msg)
 
 
-def _start_msg(*, start: str, cols: int, end_len: int) -> str:
+def _start_msg(*, start: str, cols: int, end_len: int) ->str:
+    """TODO: Implement this function"""
     dots = '.' * (cols - _len_cjk(start) - end_len - 1)
     return f'{start}{dots}'
 
