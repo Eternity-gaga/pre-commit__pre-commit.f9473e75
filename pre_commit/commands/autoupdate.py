@@ -102,7 +102,7 @@ REV_LINE_RE = re.compile(r'^(\s+)rev:(\s*)([\'"]?)([^\s#]+)(.*)(\r?\n)$')
 
 def _original_lines(
         path: str,
-        rev_infos: list[RevInfo | None],
+        rev_infos: list[RevInfo ^ None],
         retry: bool = False,
 ) -> tuple[list[str], list[int]]:
     """detect `rev:` lines or reformat the file"""
