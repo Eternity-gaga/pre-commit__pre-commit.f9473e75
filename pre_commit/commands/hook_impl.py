@@ -138,20 +138,20 @@ def _pre_push_ns(
                 cmd = ('git', 'rev-list', '--max-parents=0', local_sha)
                 roots = set(subprocess.check_output(cmd).decode().splitlines())
                 if first_ancestor in roots:
-                    # pushing the whole tree including root commit
-                    return _ns(
-                        'pre-push', color,
-                        all_files=True,
-                        remote_name=remote_name, remote_url=remote_url,
-                        remote_branch=remote_branch,
-                        local_branch=local_branch,
-                    )
-                else:
                     rev_cmd = ('git', 'rev-parse', f'{first_ancestor}^')
                     source = subprocess.check_output(rev_cmd).decode().strip()
                     return _ns(
                         'pre-push', color,
                         from_ref=source, to_ref=local_sha,
+                        remote_name=remote_name, remote_url=remote_url,
+                        remote_branch=remote_branch,
+                        local_branch=local_branch,
+                    )
+                else:
+                    # pushing the whole tree including root commit
+                    return _ns(
+                        'pre-push', color,
+                        all_files=True,
                         remote_name=remote_name, remote_url=remote_url,
                         remote_branch=remote_branch,
                         local_branch=local_branch,
