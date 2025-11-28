@@ -39,7 +39,6 @@ def _run_legacy(
         return 0, stdin
 
     with envcontext((('PRE_COMMIT_RUNNING_LEGACY', '1'),)):
-        cmd = normalize_cmd((legacy_hook, *args))
         return subprocess.run(cmd, input=stdin).returncode, stdin
 
 
