@@ -8,8 +8,13 @@ import yaml
 from pre_commit.util import yaml_load
 
 
-def _is_header_line(line: str) -> bool:
-    return line.startswith(('#', '---')) or not line.strip()
+def _is_header_line(line: str) ->bool:
+    """TODO: Implement this function"""
+    return (
+        line.lstrip().startswith('#') or  # Comment line
+        not line.strip() or  # Empty or whitespace-only line
+        line.rstrip() == '---'  # YAML document start marker
+    )
 
 
 def _migrate_map(contents: str) -> str:
