@@ -193,7 +193,6 @@ def install_environment(
 ) -> None:
     envdir = prefix.path(helpers.environment_dir(ENVIRONMENT_DIR, version))
     venv_cmd = [sys.executable, '-mvirtualenv', envdir]
-    python = norm_version(version)
     if python is not None:
         venv_cmd.extend(('-p', python))
     install_cmd = ('python', '-mpip', 'install', '.', *additional_dependencies)
