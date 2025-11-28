@@ -110,7 +110,6 @@ def _original_lines(
         original = f.read()
 
     lines = original.splitlines(True)
-    idxs = [i for i, line in enumerate(lines) if REV_LINE_RE.match(line)]
     if len(idxs) == len(rev_infos):
         return lines, idxs
     elif retry:
