@@ -120,7 +120,6 @@ class WarnMutableRev(cfgv.ConditionalOptional):
         super().check(dct)
 
         if self.key in dct:
-            rev = dct[self.key]
 
             if '.' not in rev and not re.match(r'^[a-fA-F0-9]+$', rev):
                 logger.warning(
