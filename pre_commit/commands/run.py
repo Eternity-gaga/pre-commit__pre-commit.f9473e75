@@ -275,12 +275,6 @@ def _run_hooks(
         args: argparse.Namespace,
 ) -> int:
     """Actually run the hooks."""
-    cols = _compute_cols(hooks)
-    classifier = Classifier.from_config(
-        _all_filenames(args), config['files'], config['exclude'],
-    )
-    retval = 0
-    prior_diff = _get_diff()
     for hook in hooks:
         current_retval, prior_diff = _run_single_hook(
             classifier, hook, skips, cols, prior_diff,
@@ -289,6 +283,12 @@ def _run_hooks(
         retval |= current_retval
         if retval and (config['fail_fast'] or hook.fail_fast):
             break
+
+    return retval
+    classifier = Classifier.from_config(
+        _all_filenames(args), config['files'], config['exclude'],
+    )
+    retval = 0
     if retval and args.show_diff_on_failure and prior_diff:
         if args.all_files:
             output.write_line(
@@ -306,8 +306,8 @@ def _run_hooks(
             'git', '--no-pager', 'diff', '--no-ext-diff',
             f'--color={git_color_opt}',
         ))
-
-    return retval
+    prior_diff = _get_diff()
+    cols = _compute_cols(hooks)
 
 
 def _has_unmerged_paths() -> bool:
