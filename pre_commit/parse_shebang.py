@@ -22,28 +22,30 @@ def parse_filename(filename: str) -> tuple[str, ...]:
         return parse_shebang_from_file(filename)
 
 
-def find_executable(
-        exe: str, _environ: Mapping[str, str] | None = None,
-) -> str | None:
-    exe = os.path.normpath(exe)
-    if os.sep in exe:
-        return exe
-
+def find_executable(exe: str, _environ: (Mapping[str, str] | None)=None) ->(str
+     | None):
+    """TODO: Implement this function"""
     environ = _environ if _environ is not None else os.environ
-
-    if 'PATHEXT' in environ:
-        exts = environ['PATHEXT'].split(os.pathsep)
-        possible_exe_names = tuple(f'{exe}{ext}' for ext in exts) + (exe,)
+    path = environ.get('PATH', '')
+    paths = path.split(os.pathsep)
+    
+    if os.name == 'nt':
+        pathext = environ.get('PATHEXT', '.EXE;.CMD;.BAT;.COM').split(';')
+        # Check if the exe already has an extension
+        if any(exe.lower().endswith(ext.lower()) for ext in pathext):
+            pathext = ['']
+        else:
+            pathext = [ext.lower() for ext in pathext]
     else:
-        possible_exe_names = (exe,)
-
-    for path in environ.get('PATH', '').split(os.pathsep):
-        for possible_exe_name in possible_exe_names:
-            joined = os.path.join(path, possible_exe_name)
-            if os.path.isfile(joined) and os.access(joined, os.X_OK):
-                return joined
-    else:
-        return None
+        pathext = ['']
+        
+    for dir in paths:
+        base = os.path.join(dir, exe)
+        for ext in pathext:
+            fullpath = base + ext
+            if os.path.isfile(fullpath) and os.access(fullpath, os.X_OK):
+                return fullpath
+    return None
 
 
 def normexe(orig: str) -> str:
