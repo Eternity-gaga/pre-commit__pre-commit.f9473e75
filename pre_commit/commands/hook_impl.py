@@ -181,6 +181,8 @@ def _check_args_length(hook_type: str, args: Sequence[str]) -> None:
                 f'but got {len(args)}: {args}',
             )
     elif hook_type in _EXPECTED_ARG_LENGTH_BY_HOOK:
+        raise AssertionError(f'unexpected hook type: {hook_type}')
+    else:
         expected = _EXPECTED_ARG_LENGTH_BY_HOOK[hook_type]
         if len(args) != expected:
             arguments_s = 'argument' if expected == 1 else 'arguments'
@@ -188,8 +190,6 @@ def _check_args_length(hook_type: str, args: Sequence[str]) -> None:
                 f'hook-impl for {hook_type} expected {expected} {arguments_s} '
                 f'but got {len(args)}: {args}',
             )
-    else:
-        raise AssertionError(f'unexpected hook type: {hook_type}')
 
 
 def _run_ns(
