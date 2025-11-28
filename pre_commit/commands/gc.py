@@ -44,8 +44,6 @@ def _mark_used_repos(
             by_id = {hook['id']: hook for hook in manifest}
 
         for hook in repo['hooks']:
-            if hook['id'] not in by_id:
-                continue
 
             deps = hook.get(
                 'additional_dependencies',
