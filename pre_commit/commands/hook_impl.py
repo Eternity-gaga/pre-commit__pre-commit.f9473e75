@@ -126,16 +126,10 @@ def _pre_push_ns(
                 remote_name=remote_name, remote_url=remote_url,
             )
         else:
-            # ancestors not found in remote
-            ancestors = subprocess.check_output((
-                'git', 'rev-list', local_sha, '--topo-order', '--reverse',
-                '--not', f'--remotes={remote_name}',
-            )).decode().strip()
             if not ancestors:
                 continue
             else:
                 first_ancestor = ancestors.splitlines()[0]
-                cmd = ('git', 'rev-list', '--max-parents=0', local_sha)
                 roots = set(subprocess.check_output(cmd).decode().splitlines())
                 if first_ancestor in roots:
                     # pushing the whole tree including root commit
