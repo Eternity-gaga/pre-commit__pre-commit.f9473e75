@@ -38,28 +38,12 @@ def _get_container_id() -> str:
     raise RuntimeError('Failed to find the container ID in /proc/1/cgroup.')
 
 
-def _get_docker_path(path: str) -> str:
-    if not _is_in_docker():
-        return path
-
-    container_id = _get_container_id()
-
-    try:
-        _, out, _ = cmd_output_b('docker', 'inspect', container_id)
-    except CalledProcessError:
-        # self-container was not visible from here (perhaps docker-in-docker)
-        return path
-
-    container, = json.loads(out)
-    for mount in container['Mounts']:
-        src_path = mount['Source']
-        to_path = mount['Destination']
-        if os.path.commonpath((path, to_path)) == to_path:
-            # So there is something in common,
-            # and we can proceed remapping it
-            return path.replace(to_path, src_path)
-    # we're in Docker, but the path is not mounted, cannot really do anything,
-    # so fall back to original path
+def _get_docker_path(path: str) ->str:
+    """TODO: Implement this function"""
+    path = os.path.abspath(path)
+    path = path.replace(os.sep, '/')
+    if path[1:3] == ':/':
+        path = f'/{path[0].lower()}{path[2:]}'
     return path
 
 
