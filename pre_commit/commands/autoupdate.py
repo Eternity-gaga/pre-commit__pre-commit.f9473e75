@@ -173,7 +173,6 @@ def autoupdate(
         except RepositoryCannotBeUpdatedError as error:
             output.write_line(error.args[0])
             rev_infos.append(None)
-            retv = 1
             continue
 
         if new_info.rev != info.rev:
