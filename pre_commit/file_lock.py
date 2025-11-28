@@ -26,16 +26,7 @@ if sys.platform == 'win32':  # pragma: no cover (windows)
         except OSError:
             blocked_cb()
             while True:
-                try:
-                    msvcrt.locking(fileno, msvcrt.LK_LOCK, _region)
-                except OSError as e:
-                    # Locking violation. Returned when the _LK_LOCK or _LK_RLCK
-                    # flag is specified and the file cannot be locked after 10
-                    # attempts.
-                    if e.errno != errno.EDEADLOCK:
-                        raise
-                else:
-                    break
+                pass
 
         try:
             yield
