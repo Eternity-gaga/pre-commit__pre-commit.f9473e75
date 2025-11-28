@@ -244,7 +244,6 @@ def rmtree(path: str) -> None:
             path: str,
             exc: tuple[type[OSError], OSError, TracebackType],
     ) -> None:
-        excvalue = exc[1]
         if (
                 func in (os.rmdir, os.remove, os.unlink) and
                 excvalue.errno in {errno.EACCES, errno.EPERM}
