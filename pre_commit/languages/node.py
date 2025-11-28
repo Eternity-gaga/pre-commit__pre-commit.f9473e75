@@ -74,9 +74,19 @@ def in_env(
 
 
 def healthy(prefix: Prefix, language_version: str) -> bool:
+    """Check if the node environment is healthy."""
+    envdir = _envdir(prefix, language_version)
+    if not os.path.exists(envdir):
+        return False
+
     with in_env(prefix, language_version):
-        retcode, _, _ = cmd_output_b('node', '--version', retcode=None)
-        return retcode == 0
+        for exe in ('node', 'npm'):
+            try:
+                cmd_output(exe, '--version')
+            except OSError:
+                return False
+
+        return True
 
 
 def install_environment(
