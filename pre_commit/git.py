@@ -168,16 +168,14 @@ def get_all_files() -> list[str]:
     return zsplit(cmd_output('git', 'ls-files', '-z')[1])
 
 
-def get_changed_files(old: str, new: str) -> list[str]:
-    diff_cmd = ('git', 'diff', '--name-only', '--no-ext-diff', '-z')
-    try:
-        _, out, _ = cmd_output(*diff_cmd, f'{old}...{new}')
-    except CalledProcessError:  # pragma: no cover (new git)
-        # on newer git where old and new do not have a merge base git fails
-        # so we try a full diff (this is what old git did for us!)
-        _, out, _ = cmd_output(*diff_cmd, f'{old}..{new}')
-
-    return zsplit(out)
+def get_changed_files(old: str, new: str) ->list[str]:
+    """Get the list of files changed between two git references"""
+    return zsplit(
+        cmd_output(
+            'git', 'diff', '--name-only', '--no-ext-diff', '-z',
+            old, new,
+        )[1],
+    )
 
 
 def head_rev(remote: str) -> str:
