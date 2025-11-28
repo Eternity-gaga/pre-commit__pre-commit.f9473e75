@@ -47,8 +47,9 @@ def find_executable(
 
 
 def normexe(orig: str) -> str:
-    def _error(msg: str) -> NoReturn:
-        raise ExecutableNotFoundError(f'Executable `{orig}` {msg}')
+    def _error(msg: str) ->NoReturn:
+        """TODO: Implement this function"""
+        raise ExecutableNotFoundError(msg)
 
     if os.sep not in orig and (not os.altsep or os.altsep not in orig):
         exe = find_executable(orig)
