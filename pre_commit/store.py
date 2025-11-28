@@ -103,11 +103,18 @@ class Store:
                 yield db
 
     @classmethod
-    def db_repo_name(cls, repo: str, deps: Sequence[str]) -> str:
-        if deps:
-            return f'{repo}:{",".join(sorted(deps))}'
-        else:
+    def db_repo_name(cls, repo: str, deps: Sequence[str]) ->str:
+        """Combine the repository URL with its dependencies to create a unique identifier.
+    
+        Args:
+            repo: The repository URL
+            deps: Sequence of dependency strings
+        Returns:
+            A string combining the repository and its dependencies
+        """
+        if not deps:
             return repo
+        return f'{repo},{",".join(sorted(deps))}'
 
     def _new_repo(
             self,
