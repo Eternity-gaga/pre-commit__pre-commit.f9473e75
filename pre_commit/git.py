@@ -83,14 +83,15 @@ def get_git_dir(git_root: str = '.') -> str:
         raise AssertionError('unreachable: no git dir')
 
 
-def get_git_common_dir(git_root: str = '.') -> str:
+def get_git_common_dir(git_root: str='.') ->str:
+    """Get the git common directory path for the repository."""
     opt = '--git-common-dir'
     _, out, _ = cmd_output('git', 'rev-parse', opt, cwd=git_root)
     git_common_dir = out.strip()
     if git_common_dir != opt:
         return os.path.normpath(os.path.join(git_root, git_common_dir))
-    else:  # pragma: no cover (git < 2.5)
-        return get_git_dir(git_root)
+    else:
+        raise AssertionError('unreachable: no git common dir')
 
 
 def get_remote_url(git_root: str) -> str:
