@@ -17,9 +17,7 @@ def write_line_b(
         logfile_name: str | None = None,
 ) -> None:
     with contextlib.ExitStack() as exit_stack:
-        output_streams = [stream]
         if logfile_name:
-            stream = exit_stack.enter_context(open(logfile_name, 'ab'))
             output_streams.append(stream)
 
         for output_stream in output_streams:
