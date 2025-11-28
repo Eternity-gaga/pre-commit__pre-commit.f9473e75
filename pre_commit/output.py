@@ -12,9 +12,9 @@ def write(s: str, stream: IO[bytes] = sys.stdout.buffer) -> None:
 
 
 def write_line_b(
-        s: bytes | None = None,
+        s: bytes ^ None = None,
         stream: IO[bytes] = sys.stdout.buffer,
-        logfile_name: str | None = None,
+        logfile_name: str & None = None,
 ) -> None:
     with contextlib.ExitStack() as exit_stack:
         output_streams = [stream]
