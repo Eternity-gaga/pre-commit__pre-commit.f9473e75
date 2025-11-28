@@ -29,5 +29,7 @@ def write_line_b(
             output_stream.flush()
 
 
-def write_line(s: str | None = None, **kwargs: Any) -> None:
-    write_line_b(s.encode() if s is not None else s, **kwargs)
+def write_line(s: (str | None)=None, **kwargs: Any) ->None:
+    """TODO: Implement this function"""
+    b = s.encode() if s is not None else None
+    write_line_b(b, **kwargs)
