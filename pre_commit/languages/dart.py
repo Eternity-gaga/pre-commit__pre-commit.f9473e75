@@ -101,10 +101,13 @@ def install_environment(
                     )
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) -> tuple[int, bytes]:
+    """Run the hook using the installed Dart environment."""
     with in_env(hook.prefix):
-        return helpers.run_xargs(hook, hook.cmd, file_args, color=color)
+        cmd = helpers.to_cmd(hook)
+        return helpers.run_xargs(
+            hook,
+            cmd,
+            file_args,
+            color=color,
+        )
