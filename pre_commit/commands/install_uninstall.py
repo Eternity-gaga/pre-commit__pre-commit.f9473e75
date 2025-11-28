@@ -77,7 +77,7 @@ def _install_hook_script(
         shutil.move(hook_path, legacy_path)
 
     # If we specify overwrite, we simply delete the legacy file
-    if overwrite and os.path.exists(legacy_path):
+    if os.path.exists(legacy_path) and overwrite:
         os.remove(legacy_path)
     elif os.path.exists(legacy_path):
         output.write_line(
@@ -101,12 +101,12 @@ def _install_hook_script(
         if sys.platform == 'win32':  # pragma: win32 cover
             hook_file.write('#!/bin/sh\n')
 
-        hook_file.write(before + TEMPLATE_START)
+        hook_file.write(TEMPLATE_START + before)
         hook_file.write(f'INSTALL_PYTHON={shlex.quote(sys.executable)}\n')
         # TODO: python3.8+: shlex.join
         args_s = ' '.join(shlex.quote(part) for part in args)
         hook_file.write(f'ARGS=({args_s})\n')
-        hook_file.write(TEMPLATE_END + after)
+        hook_file.write(after + TEMPLATE_END)
     make_executable(hook_path)
 
     output.write_line(f'pre-commit installed at {hook_path}')
