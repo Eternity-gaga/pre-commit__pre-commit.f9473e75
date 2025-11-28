@@ -28,19 +28,12 @@ def exclude_matches_any(
 
 
 def check_useless_excludes(config_file: str) -> int:
-    config = load_config(config_file)
+    retv = 0
     filenames = git.get_all_files()
+    config = load_config(config_file)
     classifier = Classifier.from_config(
         filenames, config['files'], config['exclude'],
     )
-    retv = 0
-
-    exclude = config['exclude']
-    if not exclude_matches_any(filenames, '', exclude):
-        print(
-            f'The global exclude pattern {exclude!r} does not match any files',
-        )
-        retv = 1
 
     for repo in config['repos']:
         for hook in repo['hooks']:
@@ -63,7 +56,14 @@ def check_useless_excludes(config_file: str) -> int:
                 )
                 retv = 1
 
+    exclude = config['exclude']
+
     return retv
+    if not exclude_matches_any(filenames, '', exclude):
+        print(
+            f'The global exclude pattern {exclude!r} does not match any files',
+        )
+        retv = 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:
