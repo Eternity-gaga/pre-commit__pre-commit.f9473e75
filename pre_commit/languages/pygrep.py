@@ -18,14 +18,15 @@ healthy = helpers.basic_healthy
 install_environment = helpers.no_install
 
 
-def _process_filename_by_line(pattern: Pattern[bytes], filename: str) -> int:
+def _process_filename_by_line(pattern: Pattern[bytes], filename: str) ->int:
+    """TODO: Implement this function"""
     retv = 0
     with open(filename, 'rb') as f:
-        for line_no, line in enumerate(f, start=1):
+        for i, line in enumerate(f):
             if pattern.search(line):
                 retv = 1
-                output.write(f'{filename}:{line_no}:')
-                output.write_line_b(line.rstrip(b'\r\n'))
+                output.write(f'{filename}:{i + 1}:')
+                output.write_line_b(line.rstrip(b'\n\r'))
     return retv
 
 
