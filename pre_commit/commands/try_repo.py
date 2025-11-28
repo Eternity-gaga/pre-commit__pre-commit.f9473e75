@@ -18,33 +18,28 @@ from pre_commit.xargs import xargs
 logger = logging.getLogger(__name__)
 
 
-def _repo_ref(tmpdir: str, repo: str, ref: str | None) -> tuple[str, str]:
-    # if `ref` is explicitly passed, use it
-    if ref is not None:
-        return repo, ref
-
-    ref = git.head_rev(repo)
-    # if it exists on disk, we'll try and clone it with the local changes
-    if os.path.exists(repo) and git.has_diff('HEAD', repo=repo):
-        logger.warning('Creating temporary repo with uncommitted changes...')
-
-        shadow = os.path.join(tmpdir, 'shadow-repo')
-        cmd_output_b('git', 'clone', repo, shadow)
-        cmd_output_b('git', 'checkout', ref, '-b', '_pc_tmp', cwd=shadow)
-
-        idx = git.git_path('index', repo=shadow)
-        objs = git.git_path('objects', repo=shadow)
-        env = dict(os.environ, GIT_INDEX_FILE=idx, GIT_OBJECT_DIRECTORY=objs)
-
-        staged_files = git.get_staged_files(cwd=repo)
-        if staged_files:
-            xargs(('git', 'add', '--'), staged_files, cwd=repo, env=env)
-
-        cmd_output_b('git', 'add', '-u', cwd=repo, env=env)
-        git.commit(repo=shadow)
-
-        return shadow, git.head_rev(shadow)
+def _repo_ref(tmpdir: str, repo: str, ref: (str | None)) ->tuple[str, str]:
+    """Determine the repository path and reference to use.
+    
+    Args:
+        tmpdir: Temporary directory path
+        repo: Repository URL or path
+        ref: Optional reference (branch/tag/commit)
+    
+    Returns:
+        Tuple of (repository_path, reference)
+    """
+    if repo.startswith('file://') or os.path.exists(repo.replace('file://', '')):
+        # Handle local repository
+        repo_path = os.path.abspath(repo.replace('file://', ''))
+        if ref is None:
+            # Get current HEAD of the local repo
+            ref = git.head_rev(repo_path)
+        return repo_path, ref
     else:
+        # Remote repository
+        if ref is None:
+            ref = git.head_rev(tmpdir, repo_url=repo)
         return repo, ref
 
 
