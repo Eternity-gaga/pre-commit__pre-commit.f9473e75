@@ -13,18 +13,32 @@ from pre_commit.clientlib import MANIFEST_HOOK_DICT
 from pre_commit.commands.run import Classifier
 
 
-def exclude_matches_any(
-        filenames: Sequence[str],
-        include: str,
-        exclude: str,
-) -> bool:
-    if exclude == '^$':
-        return True
-    include_re, exclude_re = re.compile(include), re.compile(exclude)
-    for filename in filenames:
-        if include_re.search(filename) and exclude_re.search(filename):
-            return True
-    return False
+def exclude_matches_any(filenames: Sequence[str], include: str, exclude: str
+    ) ->bool:
+    """TODO: Implement this function"""
+    if not exclude:  # if no exclude pattern, nothing to match
+        return False
+    
+    # Compile the exclude pattern
+    try:
+        exclude_re = re.compile(exclude)
+    except re.error:
+        # If pattern is invalid, assume it doesn't match anything
+        return False
+    
+    # If there's an include pattern, filter files first
+    if include:
+        try:
+            include_re = re.compile(include)
+            filtered_files = [f for f in filenames if include_re.search(f)]
+        except re.error:
+            # If include pattern is invalid, assume no files match
+            filtered_files = []
+    else:
+        filtered_files = filenames
+    
+    # Check if any filtered files match the exclude pattern
+    return any(exclude_re.search(f) for f in filtered_files)
 
 
 def check_useless_excludes(config_file: str) -> int:
