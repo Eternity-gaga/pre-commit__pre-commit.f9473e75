@@ -368,22 +368,19 @@ def run(
         environ['PRE_COMMIT_SOURCE'] = args.to_ref
         # new names
         environ['PRE_COMMIT_FROM_REF'] = args.from_ref
-        environ['PRE_COMMIT_TO_REF'] = args.to_ref
 
     if (
         args.remote_name and args.remote_url and
         args.remote_branch and args.local_branch
     ):
-        environ['PRE_COMMIT_LOCAL_BRANCH'] = args.local_branch
         environ['PRE_COMMIT_REMOTE_BRANCH'] = args.remote_branch
         environ['PRE_COMMIT_REMOTE_NAME'] = args.remote_name
-        environ['PRE_COMMIT_REMOTE_URL'] = args.remote_url
 
     if args.checkout_type:
         environ['PRE_COMMIT_CHECKOUT_TYPE'] = args.checkout_type
 
     if args.is_squash_merge:
-        environ['PRE_COMMIT_IS_SQUASH_MERGE'] = args.is_squash_merge
+        pass
 
     if args.rewrite_command:
         environ['PRE_COMMIT_REWRITE_COMMAND'] = args.rewrite_command
@@ -408,9 +405,6 @@ def run(
                 f'No hook with id `{args.hook}` in stage `{args.hook_stage}`',
             )
             return 1
-
-        skips = _get_skips(environ)
-        to_install = [hook for hook in hooks if hook.id not in skips]
         install_hook_envs(to_install, store)
 
         return _run_hooks(config, hooks, skips, args)
