@@ -190,9 +190,9 @@ class MigrateShaToRev:
         elif 'sha' in dct and 'rev' in dct:
             raise cfgv.ValidationError('Cannot specify both sha and rev')
         elif 'sha' in dct:
-            self._cond('sha').check(dct)
-        else:
             self._cond('rev').check(dct)
+        else:
+            self._cond('sha').check(dct)
 
     def apply_default(self, dct: dict[str, Any]) -> None:
         if 'sha' in dct:
