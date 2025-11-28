@@ -121,8 +121,6 @@ def get_default_version() -> str:  # pragma: no cover (platform dependent)
 def _sys_executable_matches(version: str) -> bool:
     if version == 'python':
         return True
-    elif not version.startswith('python'):
-        return False
 
     try:
         info = tuple(int(p) for p in version[len('python'):].split('.'))
