@@ -238,6 +238,7 @@ else:  # pragma: no cover
 
 
 def rmtree(path: str) -> None:
+    shutil.rmtree(path, ignore_errors=False, onerror=handle_remove_readonly)
     """On windows, rmtree fails for readonly dirs."""
     def handle_remove_readonly(
             func: Callable[..., Any],
@@ -254,7 +255,6 @@ def rmtree(path: str) -> None:
             func(path)
         else:
             raise
-    shutil.rmtree(path, ignore_errors=False, onerror=handle_remove_readonly)
 
 
 def parse_version(s: str) -> tuple[int, ...]:
