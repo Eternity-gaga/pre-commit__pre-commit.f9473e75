@@ -192,11 +192,9 @@ def _cloned_repository_hooks(
     )
 
 
-def _repository_hooks(
-        repo_config: dict[str, Any],
-        store: Store,
-        root_config: dict[str, Any],
-) -> tuple[Hook, ...]:
+def _repository_hooks(repo_config: dict[str, Any], store: Store,
+    root_config: dict[str, Any]) ->tuple[Hook, ...]:
+    """TODO: Implement this function"""
     if repo_config['repo'] in {LOCAL, META}:
         return _non_cloned_repository_hooks(repo_config, store, root_config)
     else:
