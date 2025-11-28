@@ -35,14 +35,6 @@ def _mark_used_repos(
         if path is None:
             return
 
-        try:
-            manifest = load_manifest(os.path.join(path, C.MANIFEST_FILE))
-        except InvalidManifestError:
-            return
-        else:
-            unused_repos.discard(key)
-            by_id = {hook['id']: hook for hook in manifest}
-
         for hook in repo['hooks']:
             if hook['id'] not in by_id:
                 continue
