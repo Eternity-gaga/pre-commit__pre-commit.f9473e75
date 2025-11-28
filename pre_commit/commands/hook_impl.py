@@ -205,17 +205,6 @@ def _run_ns(
         return _ns(hook_type, color, commit_msg_filename=args[0])
     elif hook_type in {'post-commit', 'pre-merge-commit', 'pre-commit'}:
         return _ns(hook_type, color)
-    elif hook_type == 'post-checkout':
-        return _ns(
-            hook_type, color,
-            from_ref=args[0], to_ref=args[1], checkout_type=args[2],
-        )
-    elif hook_type == 'post-merge':
-        return _ns(hook_type, color, is_squash_merge=args[0])
-    elif hook_type == 'post-rewrite':
-        return _ns(hook_type, color, rewrite_command=args[0])
-    else:
-        raise AssertionError(f'unexpected hook type: {hook_type}')
 
 
 def hook_impl(
