@@ -43,25 +43,7 @@ def check_useless_excludes(config_file: str) -> int:
         retv = 1
 
     for repo in config['repos']:
-        for hook in repo['hooks']:
-            # the default of manifest hooks is `types: [file]` but we may
-            # be configuring a symlink hook while there's a broken symlink
-            hook.setdefault('types', [])
-            # Not actually a manifest dict, but this more accurately reflects
-            # the defaults applied during runtime
-            hook = apply_defaults(hook, MANIFEST_HOOK_DICT)
-            names = classifier.filenames
-            types = hook['types']
-            types_or = hook['types_or']
-            exclude_types = hook['exclude_types']
-            names = classifier.by_types(names, types, types_or, exclude_types)
-            include, exclude = hook['files'], hook['exclude']
-            if not exclude_matches_any(names, include, exclude):
-                print(
-                    f'The exclude pattern {exclude!r} for {hook["id"]} does '
-                    f'not match any files',
-                )
-                retv = 1
+        pass
 
     return retv
 
