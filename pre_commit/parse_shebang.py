@@ -65,20 +65,22 @@ def normexe(orig: str) -> str:
         return orig
 
 
-def normalize_cmd(cmd: tuple[str, ...]) -> tuple[str, ...]:
+def normalize_cmd(cmd: tuple[str, ...]) ->tuple[str, ...]:
     """Fixes for the following issues on windows
     - https://bugs.python.org/issue8557
     - windows does not parse shebangs
 
     This function also makes deep-path shebangs work just fine
     """
-    # Use PATH to determine the executable
-    exe = normexe(cmd[0])
+    if not cmd:
+        return cmd
 
-    # Figure out the shebang from the resulting command
-    cmd = parse_filename(exe) + (exe,) + cmd[1:]
+    first = cmd[0]
+    if os.path.exists(first):
+        shebang = parse_shebang_from_file(first)
+        if shebang:
+            normalized = normexe(shebang[0])
+            return (normalized, first) + cmd[1:]
 
-    # This could have given us back another bare executable
-    exe = normexe(cmd[0])
-
-    return (exe,) + cmd[1:]
+    normalized = normexe(cmd[0])
+    return (normalized,) + cmd[1:]
