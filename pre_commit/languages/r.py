@@ -66,23 +66,25 @@ def _rscript_exec() -> str:
         return os.path.join(r_home, 'bin', 'Rscript')
 
 
-def _entry_validate(entry: Sequence[str]) -> None:
+def _entry_validate(entry: Sequence[str]) ->None:
     """
     Allowed entries:
     # Rscript -e expr
     # Rscript path/to/file
     """
-    if entry[0] != 'Rscript':
-        raise ValueError('entry must start with `Rscript`.')
-
+    if not entry or entry[0] != 'Rscript':
+        raise ValueError('Entry must start with "Rscript"')
+    
+    if len(entry) < 2:
+        raise ValueError('Entry must have at least 2 elements')
+    
     if entry[1] == '-e':
-        if len(entry) > 3:
-            raise ValueError('You can supply at most one expression.')
-    elif len(entry) > 2:
-        raise ValueError(
-            'The only valid syntax is `Rscript -e {expr}`',
-            'or `Rscript path/to/hook/script`',
-        )
+        if len(entry) < 3:
+            raise ValueError('Rscript -e requires an expression argument')
+    else:
+        # Just validate it's not empty, actual path validation happens elsewhere
+        if not entry[1]:
+            raise ValueError('Rscript requires a file path argument')
 
 
 def _cmd_from_hook(hook: Hook) -> tuple[str, ...]:
