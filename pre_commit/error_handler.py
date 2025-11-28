@@ -68,14 +68,17 @@ def _log_and_exit(
 
 
 @contextlib.contextmanager
+@contextlib.contextmanager
 def error_handler() -> Generator[None, None, None]:
+    """Context manager to handle exceptions and log them appropriately.
+    
+    When an exception occurs within this context, it will be caught, logged with
+    detailed information (including versions and stack traces), and the program
+    will exit with an appropriate status code.
+    """
     try:
         yield
-    except (Exception, KeyboardInterrupt) as e:
-        if isinstance(e, FatalError):
-            msg, ret_code = 'An error has occurred', 1
-        elif isinstance(e, KeyboardInterrupt):
-            msg, ret_code = 'Interrupted (^C)', 130
-        else:
-            msg, ret_code = 'An unexpected error has occurred', 3
-        _log_and_exit(msg, ret_code, e, traceback.format_exc())
+    except FatalError as exc:
+        _log_and_exit('An error has occurred', exc.returncode, exc, traceback.format_exc())
+    except Exception as exc:
+        _log_and_exit('An unexpected error has occurred', 1, exc, traceback.format_exc())
