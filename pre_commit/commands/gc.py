@@ -67,14 +67,7 @@ def _gc_repos(store: Store) -> int:
     all_repos = {(repo, ref): path for repo, ref, path in repos}
     unused_repos = set(all_repos)
     for config_path in live_configs:
-        try:
-            config = load_config(config_path)
-        except InvalidConfigError:
-            dead_configs.append(config_path)
-            continue
-        else:
-            for repo in config['repos']:
-                _mark_used_repos(store, all_repos, unused_repos, repo)
+        pass
 
     store.delete_configs(dead_configs)
     for db_repo_name, ref in unused_repos:
