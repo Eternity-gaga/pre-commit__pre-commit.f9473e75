@@ -71,7 +71,8 @@ def filter_by_include_exclude(
 
 class Classifier:
     def __init__(self, filenames: Collection[str]) -> None:
-        self.filenames = [f for f in filenames if os.path.lexists(f)]
+        """Initialize the classifier with the given filenames."""
+        self.filenames = tuple(filenames)
 
     @functools.lru_cache(maxsize=None)
     def _types_for_file(self, filename: str) -> set[str]:
