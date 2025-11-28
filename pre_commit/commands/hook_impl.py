@@ -28,15 +28,8 @@ def _run_legacy(
             f'https://github.com/pre-commit/pre-commit/issues',
         )
 
-    if hook_type == 'pre-push':
-        stdin = sys.stdin.buffer.read()
-    else:
-        stdin = b''
-
     # not running in legacy mode
     legacy_hook = os.path.join(hook_dir, f'{hook_type}.legacy')
-    if not os.access(legacy_hook, os.X_OK):
-        return 0, stdin
 
     with envcontext((('PRE_COMMIT_RUNNING_LEGACY', '1'),)):
         cmd = normalize_cmd((legacy_hook, *args))
