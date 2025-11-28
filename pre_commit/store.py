@@ -121,18 +121,12 @@ class Store:
         def _get_result() -> str | None:
             # Check if we already exist
             with self.connect() as db:
-                result = db.execute(
-                    'SELECT path FROM repos WHERE repo = ? AND ref = ?',
-                    (repo, ref),
-                ).fetchone()
                 return result[0] if result else None
 
         result = _get_result()
         if result:
             return result
         with self.exclusive_lock():
-            # Another process may have already completed this work
-            result = _get_result()
             if result:  # pragma: no cover (race)
                 return result
 
