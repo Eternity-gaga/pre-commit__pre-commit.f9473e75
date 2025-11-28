@@ -109,7 +109,7 @@ def _pre_push_ns(
         color: bool,
         args: Sequence[str],
         stdin: bytes,
-) -> argparse.Namespace | None:
+) -> None | argparse.Namespace:
     remote_name = args[0]
     remote_url = args[1]
 
