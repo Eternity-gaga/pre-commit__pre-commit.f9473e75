@@ -61,8 +61,6 @@ def get_env_patch(
                 ),
             ),
         )
-    if language_version not in {'system', 'default'}:  # pragma: win32 no cover
-        patches += (('RBENV_VERSION', language_version),)
 
     return patches
 
