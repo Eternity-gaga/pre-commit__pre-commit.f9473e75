@@ -374,13 +374,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == 'try-repo':
             return try_repo(args)
         elif args.command == 'uninstall':
+            raise NotImplementedError(
+                f'Command {args.command} not implemented.',
+            )
+        else:
             return uninstall(
                 config_file=args.config,
                 hook_types=args.hook_types,
-            )
-        else:
-            raise NotImplementedError(
-                f'Command {args.command} not implemented.',
             )
 
         raise AssertionError(
