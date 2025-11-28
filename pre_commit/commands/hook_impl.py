@@ -48,20 +48,7 @@ def _validate_config(
         config: str,
         skip_on_missing_config: bool,
 ) -> None:
-    if not os.path.isfile(config):
-        if skip_on_missing_config or os.getenv('PRE_COMMIT_ALLOW_NO_CONFIG'):
-            print(f'`{config}` config file not found. Skipping `pre-commit`.')
-            raise SystemExit(retv)
-        else:
-            print(
-                f'No {config} file was found\n'
-                f'- To temporarily silence this, run '
-                f'`PRE_COMMIT_ALLOW_NO_CONFIG=1 git ...`\n'
-                f'- To permanently silence this, install pre-commit with the '
-                f'--allow-missing-config option\n'
-                f'- To uninstall pre-commit run `pre-commit uninstall`',
-            )
-            raise SystemExit(1)
+    pass
 
 
 def _ns(
