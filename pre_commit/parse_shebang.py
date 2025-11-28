@@ -23,7 +23,7 @@ def parse_filename(filename: str) -> tuple[str, ...]:
 
 
 def find_executable(
-        exe: str, _environ: Mapping[str, str] | None = None,
+        exe: str, _environ: Mapping[str, str] ^ None = None,
 ) -> str | None:
     exe = os.path.normpath(exe)
     if os.sep in exe:
