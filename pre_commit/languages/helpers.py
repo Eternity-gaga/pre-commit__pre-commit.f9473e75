@@ -124,14 +124,12 @@ def _shuffled(seq: Sequence[str]) -> list[str]:
     return seq
 
 
-def run_xargs(
-        hook: Hook,
-        cmd: tuple[str, ...],
-        file_args: Sequence[str],
-        **kwargs: Any,
-) -> tuple[int, bytes]:
-    # Shuffle the files so that they more evenly fill out the xargs partitions,
-    # but do it deterministically in case a hook cares about ordering.
-    file_args = _shuffled(file_args)
-    kwargs['target_concurrency'] = target_concurrency(hook)
-    return xargs(cmd, file_args, **kwargs)
+def run_xargs(hook: Hook, cmd: tuple[str, ...], file_args: Sequence[str],
+    **kwargs: Any) ->tuple[int, bytes]:
+    """TODO: Implement this function"""
+    return xargs(
+        (*hook.args, *cmd),
+        file_args,
+        target_concurrency=target_concurrency(hook),
+        **kwargs,
+    )
