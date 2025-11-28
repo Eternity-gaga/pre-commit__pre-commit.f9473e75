@@ -51,8 +51,11 @@ def _envdir(prefix: Prefix) -> str:  # pragma: win32 no cover
 
 
 @contextlib.contextmanager  # pragma: win32 no cover
+@contextlib.contextmanager  # pragma: win32 no cover
 def in_env(prefix: Prefix) -> Generator[None, None, None]:
-    with envcontext(get_env_patch(_envdir(prefix))):
+    """Enter the lua environment."""
+    envdir = _envdir(prefix)
+    with envcontext(get_env_patch(envdir)):
         yield
 
 
