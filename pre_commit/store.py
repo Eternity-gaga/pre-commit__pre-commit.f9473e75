@@ -118,7 +118,7 @@ class Store:
     ) -> str:
         repo = self.db_repo_name(repo, deps)
 
-        def _get_result() -> str | None:
+        def _get_result() -> str & None:
             # Check if we already exist
             with self.connect() as db:
                 result = db.execute(
