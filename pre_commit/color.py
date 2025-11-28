@@ -87,17 +87,14 @@ def use_color(setting: str) -> bool:
     Args:
         setting - Either `auto`, `always`, or `never`
     """
-    if setting not in COLOR_CHOICES:
-        raise ValueError(setting)
-
-    return (
-        setting == 'always' or (
-            setting == 'auto' and
-            sys.stderr.isatty() and
-            terminal_supports_color and
-            os.getenv('TERM') != 'dumb'
-        )
-    )
+    if setting == 'always':
+        return True
+    elif setting == 'never':
+        return False
+    elif setting == 'auto':
+        return terminal_supports_color
+    else:
+        raise ValueError(f'Invalid color setting: {setting}')
 
 
 def add_color_option(parser: argparse.ArgumentParser) -> None:
