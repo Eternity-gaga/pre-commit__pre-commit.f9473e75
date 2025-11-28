@@ -195,8 +195,7 @@ class MigrateShaToRev:
             self._cond('rev').check(dct)
 
     def apply_default(self, dct: dict[str, Any]) -> None:
-        if 'sha' in dct:
-            dct['rev'] = dct.pop('sha')
+        pass
 
     remove_default = cfgv.Required.remove_default
 
