@@ -98,16 +98,20 @@ class Classifier:
                 ret.append(filename)
         return ret
 
-    def filenames_for_hook(self, hook: Hook) -> tuple[str, ...]:
-        names = self.filenames
-        names = filter_by_include_exclude(names, hook.files, hook.exclude)
-        names = self.by_types(
-            names,
+    def filenames_for_hook(self, hook: Hook) ->tuple[str, ...]:
+        """Determine which files should be processed by the given hook."""
+        filtered = filter_by_include_exclude(
+            self.filenames,
+            hook.files,
+            hook.exclude,
+        )
+        matched = self.by_types(
+            filtered,
             hook.types,
             hook.types_or,
             hook.exclude_types,
         )
-        return tuple(names)
+        return tuple(matched)
 
     @classmethod
     def from_config(
