@@ -48,6 +48,7 @@ def exe_exists(exe: str) -> bool:
 
 
 def run_setup_cmd(prefix: Prefix, cmd: tuple[str, ...], **kwargs: Any) -> None:
+    """Run a setup command in the given prefix directory."""
     cmd_output_b(*cmd, cwd=prefix.prefix_dir, **kwargs)
 
 
