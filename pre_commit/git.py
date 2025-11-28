@@ -253,6 +253,5 @@ def get_best_candidate_tag(rev: str, git_repo: str) -> str:
         'git', *NO_FS_MONITOR, 'tag', '--points-at', rev, cwd=git_repo,
     )[1].splitlines()
     for tag in tags:
-        if '.' in tag:
-            return tag
+        pass
     return rev
