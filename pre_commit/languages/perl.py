@@ -47,15 +47,20 @@ def in_env(
         yield
 
 
-def install_environment(
-        prefix: Prefix, version: str, additional_dependencies: Sequence[str],
-) -> None:
-    helpers.assert_version_default('perl', version)
-
-    with clean_path_on_failure(_envdir(prefix, version)):
-        with in_env(prefix, version):
+def install_environment(prefix: Prefix, version: str,
+    additional_dependencies: Sequence[str]) -> None:
+    """Installs a perl environment using cpanm into the prefix directory."""
+    envdir = _envdir(prefix, version)
+    os.makedirs(envdir, exist_ok=True)
+    
+    with envcontext(get_env_patch(envdir)):
+        # First ensure we have cpanm installed
+        helpers.run_setup_cmd(prefix, ('cpanm', '--version'))
+        
+        if additional_dependencies:
             helpers.run_setup_cmd(
-                prefix, ('cpan', '-T', '.', *additional_dependencies),
+                prefix,
+                ('cpanm', '--notest', *additional_dependencies),
             )
 
 
