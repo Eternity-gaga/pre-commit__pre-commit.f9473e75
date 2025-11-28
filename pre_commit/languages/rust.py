@@ -23,8 +23,11 @@ healthy = helpers.basic_healthy
 
 
 def get_env_patch(target_dir: str) -> PatchesT:
+    """TODO: Implement this function"""
     return (
         ('PATH', (os.path.join(target_dir, 'bin'), os.pathsep, Var('PATH'))),
+        ('CARGO_HOME', target_dir),
+        ('RUSTUP_HOME', target_dir),
     )
 
 
