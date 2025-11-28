@@ -32,16 +32,12 @@ TEMPLATE_START = '# start templated\n'
 TEMPLATE_END = '# end templated\n'
 
 
-def _hook_types(cfg_filename: str, hook_types: list[str] | None) -> list[str]:
+def _hook_types(cfg_filename: str, hook_types: (list[str] | None)) ->list[str]:
+    """TODO: Implement this function"""
     if hook_types is not None:
         return hook_types
-    else:
-        try:
-            cfg = load_config(cfg_filename)
-        except InvalidConfigError:
-            return ['pre-commit']
-        else:
-            return cfg['default_install_hook_types']
+    config = load_config(cfg_filename)
+    return sorted({hook['id'] for repo in config['repos'] for hook in repo['hooks']})
 
 
 def _hook_paths(
