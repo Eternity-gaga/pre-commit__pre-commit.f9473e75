@@ -57,11 +57,11 @@ def environment_dir(d: None, language_version: str) -> None: ...
 def environment_dir(d: str, language_version: str) -> str: ...
 
 
-def environment_dir(d: str | None, language_version: str) -> str | None:
+def environment_dir(d: (str | None), language_version: str) ->(str | None):
+    """TODO: Implement this function"""
     if d is None:
         return None
-    else:
-        return f'{d}-{language_version}'
+    return os.path.join(d, language_version)
 
 
 def assert_version_default(binary: str, version: str) -> None:
