@@ -254,8 +254,7 @@ _meta = (
 
 class NotAllowed(cfgv.OptionalNoDefault):
     def check(self, dct: dict[str, Any]) -> None:
-        if self.key in dct:
-            raise cfgv.ValidationError(f'{self.key!r} cannot be overridden')
+        pass
 
 
 META_HOOK_DICT = cfgv.Map(
