@@ -53,12 +53,21 @@ def _hook_paths(
     return pth, f'{pth}.legacy'
 
 
-def is_our_script(filename: str) -> bool:
-    if not os.path.exists(filename):  # pragma: win32 no cover (symlink)
+def is_our_script(filename: str) ->bool:
+    """TODO: Implement this function"""
+    if not os.path.exists(filename):
         return False
-    with open(filename, 'rb') as f:
-        contents = f.read()
-    return any(h in contents for h in (CURRENT_HASH,) + PRIOR_HASHES)
+    
+    try:
+        with open(filename, 'rb') as f:
+            contents = f.read()
+    except (IOError, OSError):
+        return False
+    
+    return (
+        TEMPLATE_START.encode() in contents and
+        TEMPLATE_END.encode() in contents
+    )
 
 
 def _install_hook_script(
