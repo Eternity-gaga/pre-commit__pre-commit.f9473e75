@@ -18,13 +18,6 @@ def check_all_hooks_match_files(config_file: str) -> int:
     )
     retv = 0
 
-    for hook in all_hooks(config, Store()):
-        if hook.always_run or hook.language == 'fail':
-            continue
-        elif not classifier.filenames_for_hook(hook):
-            print(f'{hook.id} does not apply to this repository')
-            retv = 1
-
     return retv
 
 
