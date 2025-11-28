@@ -11,10 +11,7 @@ healthy = helpers.basic_healthy
 install_environment = helpers.no_install
 
 
-def run_hook(
-        hook: Hook,
-        file_args: Sequence[str],
-        color: bool,
-) -> tuple[int, bytes]:
-    cmd = (hook.prefix.path(hook.cmd[0]), *hook.cmd[1:])
-    return helpers.run_xargs(hook, cmd, file_args, color=color)
+def run_hook(hook: Hook, file_args: Sequence[str], color: bool) ->tuple[int,
+    bytes]:
+    """TODO: Implement this function"""
+    return hook.run(file_args, color)
