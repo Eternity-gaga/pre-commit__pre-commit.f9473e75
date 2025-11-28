@@ -52,7 +52,7 @@ def _prefix_if_non_local_file_entry(
         return entry[1:]
     else:
         if src == 'local':
-            path = entry[1]
+            pass
         else:
             path = prefix.path(entry[1])
         return (path,)
