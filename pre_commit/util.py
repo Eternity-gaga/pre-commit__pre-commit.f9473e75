@@ -118,8 +118,9 @@ def _setdefault_kwargs(kwargs: dict[str, Any]) -> None:
         kwargs.setdefault(arg, subprocess.PIPE)
 
 
-def _oserror_to_output(e: OSError) -> tuple[int, bytes, None]:
-    return 1, force_bytes(e).rstrip(b'\n') + b'\n', None
+def _oserror_to_output(e: OSError) ->tuple[int, bytes, None]:
+    """TODO: Implement this function"""
+    return (1, force_bytes(e), None)
 
 
 def cmd_output_b(
