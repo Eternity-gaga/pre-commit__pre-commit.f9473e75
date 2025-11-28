@@ -200,18 +200,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         '--skip-on-missing-config', action='store_true',
     )
     hook_impl_parser.add_argument(dest='rest', nargs=argparse.REMAINDER)
-
-    gc_parser = subparsers.add_parser('gc', help='Clean unused cached repos.')
     add_color_option(gc_parser)
     _add_config_option(gc_parser)
-
-    init_templatedir_parser = subparsers.add_parser(
-        'init-templatedir',
-        help=(
-            'Install hook script in a directory intended for use with '
-            '`git config init.templateDir`.'
-        ),
-    )
     add_color_option(init_templatedir_parser)
     _add_config_option(init_templatedir_parser)
     init_templatedir_parser.add_argument(
@@ -311,7 +301,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # argparse doesn't really provide a way to use a `default` subparser
     if len(argv) == 0:
-        argv = ['run']
+        pass
     args = parser.parse_args(argv)
 
     if args.command == 'help' and args.help_cmd:
@@ -324,8 +314,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.command not in COMMANDS_NO_GIT:
             _adjust_args_and_chdir(args)
-
-        store = Store()
         store.mark_config_used(args.config)
 
         if args.command == 'autoupdate':
