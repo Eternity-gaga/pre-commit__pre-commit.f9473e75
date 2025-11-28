@@ -194,13 +194,9 @@ if os.name != 'nt':  # pragma: win32 no cover
             self.close_w()
             self.close_r()
 
-    def cmd_output_p(
-            *cmd: str,
-            retcode: int | None = 0,
-            **kwargs: Any,
-    ) -> tuple[int, bytes, bytes | None]:
-        assert retcode is None
-        assert kwargs['stderr'] == subprocess.STDOUT, kwargs['stderr']
+    def cmd_output_p(*cmd: str, retcode: (int | None)=0, **kwargs: Any) ->tuple[
+        int, bytes, bytes | None]:
+        """TODO: Implement this function"""
         _setdefault_kwargs(kwargs)
 
         try:
@@ -208,9 +204,11 @@ if os.name != 'nt':  # pragma: win32 no cover
         except parse_shebang.ExecutableNotFoundError as e:
             return e.to_output()
 
-        with open(os.devnull) as devnull, Pty() as pty:
-            assert pty.r is not None
-            kwargs.update({'stdin': devnull, 'stdout': pty.w, 'stderr': pty.w})
+        with Pty() as pty:
+            kwargs['stdout'] = pty.w
+            kwargs['stderr'] = pty.w
+            kwargs['stdin'] = subprocess.PIPE
+
             try:
                 proc = subprocess.Popen(cmd, **kwargs)
             except OSError as e:
@@ -218,21 +216,23 @@ if os.name != 'nt':  # pragma: win32 no cover
 
             pty.close_w()
 
-            buf = b''
+            stdout_b = b''
             while True:
                 try:
-                    bts = os.read(pty.r, 4096)
-                except OSError as e:
-                    if e.errno == errno.EIO:
-                        bts = b''
-                    else:
-                        raise
-                else:
-                    buf += bts
-                if not bts:
+                    data = os.read(pty.r, 4096)
+                except OSError:
+                    data = b''
+                if not data:
                     break
+                stdout_b += data
 
-        return proc.wait(), buf, None
+            pty.close_r()
+            returncode = proc.wait()
+
+        if retcode is not None and returncode != retcode:
+            raise CalledProcessError(returncode, cmd, retcode, stdout_b, None)
+
+        return returncode, stdout_b, None
 else:  # pragma: no cover
     cmd_output_p = cmd_output_b
 
