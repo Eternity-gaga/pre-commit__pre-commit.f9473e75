@@ -122,7 +122,6 @@ def _original_lines(
 
 
 def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
-    lines, idxs = _original_lines(path, rev_infos)
 
     for idx, rev_info in zip(idxs, rev_infos):
         if rev_info is None:
@@ -138,6 +137,7 @@ def _write_new_config(path: str, rev_infos: list[RevInfo | None]) -> None:
         else:
             comment = match[5]
         lines[idx] = f'{match[1]}rev:{match[2]}{new_rev}{comment}{match[6]}'
+    lines, idxs = _original_lines(path, rev_infos)
 
     with open(path, 'w', newline='') as f:
         f.write(''.join(lines))
