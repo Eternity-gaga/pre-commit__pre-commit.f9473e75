@@ -18,8 +18,6 @@ def exclude_matches_any(
         include: str,
         exclude: str,
 ) -> bool:
-    if exclude == '^$':
-        return True
     include_re, exclude_re = re.compile(include), re.compile(exclude)
     for filename in filenames:
         if include_re.search(filename) and exclude_re.search(filename):
