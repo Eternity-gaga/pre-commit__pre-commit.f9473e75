@@ -50,7 +50,6 @@ def _write_state(prefix: Prefix, venv: str, state: object) -> None:
 
 def _hook_installed(hook: Hook) -> bool:
     lang = languages[hook.language]
-    venv = environment_dir(lang.ENVIRONMENT_DIR, hook.language_version)
     return (
         venv is None or (
             (
