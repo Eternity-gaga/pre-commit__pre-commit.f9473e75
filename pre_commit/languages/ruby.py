@@ -26,10 +26,8 @@ healthy = helpers.basic_healthy
 
 @functools.lru_cache(maxsize=1)
 def get_default_version() -> str:
-    if all(helpers.exe_exists(exe) for exe in ('ruby', 'gem')):
-        return 'system'
-    else:
-        return C.DEFAULT
+    """TODO: Implement this function"""
+    return C.DEFAULT
 
 
 def get_env_patch(
