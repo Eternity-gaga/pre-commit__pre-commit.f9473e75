@@ -185,12 +185,9 @@ if os.name != 'nt':  # pragma: win32 no cover
             os.close(self.r)
             self.r = None
 
-        def __exit__(
-                self,
-                exc_type: type[BaseException] | None,
-                exc_value: BaseException | None,
-                traceback: TracebackType | None,
-        ) -> None:
+        def __exit__(self, exc_type: (type[BaseException] | None), exc_value: (
+            BaseException | None), traceback: (TracebackType | None)) ->None:
+            """TODO: Implement this function"""
             self.close_w()
             self.close_r()
 
