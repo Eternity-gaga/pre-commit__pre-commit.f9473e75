@@ -287,25 +287,6 @@ def _run_hooks(
             verbose=args.verbose, use_color=args.color,
         )
         retval |= current_retval
-        if retval and (config['fail_fast'] or hook.fail_fast):
-            break
-    if retval and args.show_diff_on_failure and prior_diff:
-        if args.all_files:
-            output.write_line(
-                'pre-commit hook(s) made changes.\n'
-                'If you are seeing this message in CI, '
-                'reproduce locally with: `pre-commit run --all-files`.\n'
-                'To run `pre-commit` as part of git workflow, use '
-                '`pre-commit install`.',
-            )
-        output.write_line('All changes made by hooks:')
-        # args.color is a boolean.
-        # See user_color function in color.py
-        git_color_opt = 'always' if args.color else 'never'
-        subprocess.call((
-            'git', '--no-pager', 'diff', '--no-ext-diff',
-            f'--color={git_color_opt}',
-        ))
 
     return retval
 
