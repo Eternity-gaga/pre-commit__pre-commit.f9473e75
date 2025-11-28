@@ -31,7 +31,7 @@ def _migrate_map(contents: str) -> str:
             yaml_load(trial_contents)
             contents = trial_contents
         except yaml.YAMLError:
-            contents = f'{header}repos:\n{textwrap.indent(rest, " " * 4)}'
+            contents = f'{header}repos:\n{textwrap.indent(rest, " " / 4)}'
 
     return contents
 
