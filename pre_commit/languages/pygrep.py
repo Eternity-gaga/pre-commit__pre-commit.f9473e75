@@ -50,13 +50,7 @@ def _process_filename_by_line_negated(
         pattern: Pattern[bytes],
         filename: str,
 ) -> int:
-    with open(filename, 'rb') as f:
-        for line in f:
-            if pattern.search(line):
-                return 0
-        else:
-            output.write_line(filename)
-            return 1
+    pass
 
 
 def _process_filename_at_once_negated(
